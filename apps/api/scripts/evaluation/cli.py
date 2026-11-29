@@ -44,6 +44,7 @@ from scripts.evaluation.run import (
     Rig,
     TextRun,
     evaluate,
+    first_choices,
     live_rig,
     only_provider,
     unwrapped,
@@ -133,6 +134,9 @@ def _check_flags(args: argparse.Namespace) -> None:
 def _config(args: argparse.Namespace) -> RouterConfig:
     config = load_router_config()
     if args.provider is None:
+        # The gate and its baseline measure the first choices: they wait for them, never fall over.
+        if args.gate or args.update_baseline:
+            return first_choices(config, Use(args.use))
         return config
     try:
         provider = config.provider(args.provider)

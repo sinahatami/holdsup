@@ -1,13 +1,23 @@
 """Whole runs: the real pipeline with a scripted provider and recorded source data, scored."""
 
 import pytest
+from pydantic import BaseModel
 from scripts.evaluation.meter import Meter
-from scripts.evaluation.run import Rig, TextRun, evaluate, only_provider
+from scripts.evaluation.patient import PatientRouter
+from scripts.evaluation.run import (
+    Rig,
+    TextRun,
+    evaluate,
+    first_choices,
+    has_fallbacks,
+    only_provider,
+)
 
 from holdsup.adapters.base import FetchedSeries, Filters, SourceUnavailable
 from holdsup.catalog.index import IndicatorHit
 from holdsup.pipeline.result import PipelineOutput
-from holdsup.router.errors import ProviderUnavailable, RouterError
+from holdsup.router import Use
+from holdsup.router.errors import ProviderUnavailable, RateLimited, RouterError
 from holdsup.verdict import Label
 from tests.evaluation.helpers import (
     FALL,
@@ -19,7 +29,7 @@ from tests.evaluation.helpers import (
     text,
 )
 from tests.pipeline.test_regressions import RecordedFetcher, extraction, match
-from tests.router.fakes import config, provider
+from tests.router.fakes import FakeClient, FakeClock, config, provider
 
 
 async def test_a_text_is_checked_and_scored_step_by_step() -> None:
@@ -186,6 +196,47 @@ def test_a_per_provider_run_sends_every_step_to_that_provider() -> None:
 def test_an_unknown_provider_is_a_key_error() -> None:
     with pytest.raises(KeyError):
         only_provider(config(provider("a")), "nope")
+
+
+def test_a_gate_run_keeps_each_steps_first_choice_for_its_use() -> None:
+    cfg = config(
+        provider("a"), provider("b"), provider("g", use="offline"),
+        steps={"extract": ["g", "a", "b"], "match": ["b", "a"], "baseline": ["g"]},
+    )  # fmt: skip
+
+    live = first_choices(cfg, Use.LIVE)
+
+    # An offline-only model is never a live first choice; a step nothing serves keeps its list.
+    assert live.steps == {"extract": ("a",), "match": ("b",), "baseline": ("g",)}
+    assert first_choices(cfg, Use.OFFLINE).steps["extract"] == ("g",)
+    assert cfg.steps["extract"] == ("g", "a", "b")  # the original is untouched
+    # Which is why that run retries a bad reply on the same model (PatientRouter.error_retries).
+    assert has_fallbacks(cfg) and not has_fallbacks(live)
+    assert not has_fallbacks(only_provider(cfg, "a"))
+
+
+class Out(BaseModel):
+    ok: bool
+
+
+async def test_with_first_choices_a_rate_limit_waits_for_that_model() -> None:
+    """The fix for the smoke gate: the limit is waited out on the first choice, never handed to
+    the fallback, so the run measures the first choices and the gate can judge it."""
+    client, clock, waits = FakeClient(), FakeClock(), []
+
+    async def wait(seconds: float) -> None:
+        waits.append(seconds)
+        clock.advance(seconds)
+
+    cfg = config(provider("a"), provider("b"), steps={"extract": ["a", "b"]})
+    router = PatientRouter(first_choices(cfg, Use.LIVE), client, clock=clock, wait=wait)
+    client.script("a", [RateLimited(retry_after_s=20)])
+
+    message = [{"role": "user", "content": "x"}]
+    result = await router.complete("extract", message, use=Use.LIVE, schema=Out)  # type: ignore[arg-type]
+
+    assert result.provider == "a" and client.called() == ["a", "a"]
+    assert waits == [21.0]
 
 
 class BusyPipeline:
