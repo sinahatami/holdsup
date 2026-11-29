@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0](https://github.com/sinahatami/holdsup/compare/v0.9.0...v0.10.0) (2026-11-29)
+
+
+### Features
+
+* read the same measure from another source for years a series lacks ([#110](https://github.com/sinahatami/holdsup/issues/110)) ([287cb98](https://github.com/sinahatami/holdsup/commit/287cb98a83e1bab4960e71d191afae22bdcd8fa6))
+
+
+### Bug Fixes
+
+* **eval:** the smoke gate waits for the first choices instead of failing over ([#112](https://github.com/sinahatami/holdsup/issues/112)) ([19ca01e](https://github.com/sinahatami/holdsup/commit/19ca01e0897783cd6b8c16afe7777d6911ba349d))
+
 ## [0.9.0](https://github.com/sinahatami/holdsup/compare/v0.8.2...v0.9.0) (2026-11-28)
 
 
