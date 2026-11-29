@@ -3,10 +3,10 @@ untouched, and the waits are bounded."""
 
 import pytest
 from pydantic import BaseModel
-from scripts.evaluation.patient import PatientRouter
+from scripts.evaluation.patient import ERROR_WAIT_S, PatientRouter
 
 from holdsup.router import RouterError, Use
-from holdsup.router.errors import RateLimited
+from holdsup.router.errors import ProviderRejected, RateLimited
 from tests.router.fakes import FakeClient, FakeClock, config, provider
 
 MSG = [{"role": "user", "content": "x"}]
@@ -67,3 +67,30 @@ async def test_a_call_gives_up_after_its_retries() -> None:
         await router.complete("extract", MSG, use=Use.LIVE, schema=Out)  # type: ignore[arg-type]
 
     assert len(waits) == 2
+
+
+async def test_without_a_fallback_an_error_is_asked_of_the_same_model_again() -> None:
+    """A rejected request names no wait; in a run with no fallback it is tried again shortly."""
+    router, client, _, waits = make(error_retries=2)
+    client.script("a", [ProviderRejected("HTTP 400: tool_use_failed")])
+
+    result = await router.complete("extract", MSG, use=Use.LIVE, schema=Out)  # type: ignore[arg-type]
+
+    assert result.provider == "a" and client.called() == ["a", "a"]
+    assert waits == [ERROR_WAIT_S]
+
+
+async def test_error_retries_are_capped_and_off_by_default() -> None:
+    # A third failure opens the router's breaker for a minute, a wait it names like a limit's;
+    # a cap below that keeps this to the error retries alone.
+    router, client, _, waits = make(error_retries=2, max_wait_s=30)
+    client.script("a", [ProviderRejected("HTTP 400")] * 3)
+    with pytest.raises(RouterError):
+        await router.complete("extract", MSG, use=Use.LIVE, schema=Out)  # type: ignore[arg-type]
+    assert client.called() == ["a", "a", "a"] and waits == [ERROR_WAIT_S] * 2
+
+    router, client, _, waits = make()  # a run with fallbacks: the router already moved on
+    client.script("a", [ProviderRejected("HTTP 400")])
+    with pytest.raises(RouterError):
+        await router.complete("extract", MSG, use=Use.LIVE, schema=Out)  # type: ignore[arg-type]
+    assert client.called() == ["a"] and waits == []

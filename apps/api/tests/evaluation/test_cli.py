@@ -14,7 +14,7 @@ from scripts.evaluation.run import ClientWrap, Rig
 from holdsup.adapters.base import FetchedSeries, Filters
 from holdsup.catalog.schema import Catalog
 from holdsup.pipeline.run import Fetcher
-from holdsup.router import RouterConfig, Use
+from holdsup.router import RouterConfig, Use, load_router_config
 from holdsup.verdict import Label, Tolerances
 from tests.evaluation.helpers import FALL, fall_script, label, make_rig, text
 from tests.pipeline.test_regressions import RecordedFetcher
@@ -191,6 +191,25 @@ def test_a_per_provider_run_forces_every_step_onto_that_provider(tmp_path: Path)
     )
     assert report.provider == "groq-gpt-oss-120b"
     assert set(report.steps["extract"]) == {"groq-gpt-oss-120b/openai/gpt-oss-120b"}
+
+
+@pytest.mark.parametrize("flag", ["--gate", "--update-baseline"])
+def test_the_gate_and_its_baseline_ask_only_each_steps_first_choice(
+    tmp_path: Path, flag: str
+) -> None:
+    seen: list[RouterConfig] = []
+    claims = benchmark(tmp_path, entry())
+
+    run(tmp_path, claims, flag, fake=factory(seen))
+    # The report names the one model each step asked, which is what the gate reads.
+    report = Report.model_validate_json((tmp_path / "out" / "dev.json").read_text())
+    assert report.steps["extract"] == ["groq-gpt-oss-20b/openai/gpt-oss-20b"]
+    run(tmp_path, claims, fake=factory(seen))  # an ordinary run keeps every fallback
+
+    full = load_router_config()
+    gated, ordinary = seen
+    assert gated.steps == {step: names[:1] for step, names in full.steps.items()}
+    assert ordinary.steps == full.steps
 
 
 def test_an_unknown_provider_is_refused(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

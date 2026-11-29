@@ -37,7 +37,7 @@ from scripts.evaluation.meter import (
     Meter,
     MeteredClient,
 )
-from scripts.evaluation.patient import PatientRouter
+from scripts.evaluation.patient import ERROR_RETRIES, PatientRouter
 from scripts.evaluation.score import TOP_K, TextOutcome, not_run, score_text
 
 
@@ -47,6 +47,26 @@ def only_provider(config: RouterConfig, name: str) -> RouterConfig:
     provider is unknown."""
     config.provider(name)
     return config.model_copy(update={"steps": {step: (name,) for step in config.steps}})
+
+
+def first_choices(config: RouterConfig, use: Use) -> RouterConfig:
+    """The same config with each step served by its first choice alone: the first provider in
+    its list that serves `use`, the model the site asks first. A gate or baseline run measures
+    those models, and a free tier's per-minute limits used to turn them away within a few texts,
+    so fallback models answered and the run could not be judged. With no fallback, a rate limit
+    reaches the PatientRouter, which waits it out and asks the same model again. A step that no
+    provider serves keeps its list (the router refuses it as before)."""
+    steps: dict[str, tuple[str, ...]] = {}
+    for step, names in config.steps.items():
+        served = [n for n in names if config.provider(n).serves(use)]
+        steps[step] = tuple(served[:1]) or names
+    return config.model_copy(update={"steps": steps})
+
+
+def has_fallbacks(config: RouterConfig) -> bool:
+    """Whether some step can fail over to another provider (an ordinary run), or none can (the
+    gate's first choices, or one provider for every step)."""
+    return any(len(names) > 1 for names in config.steps.values())
 
 
 # Wraps the providers' client before the meter does (replay.py: answer from saved replies).
@@ -90,6 +110,7 @@ async def live_rig(
             router=PatientRouter(
                 config,
                 MeteredClient(wrap(OpenAICompatibleClient()), meter),
+                error_retries=0 if has_fallbacks(config) else ERROR_RETRIES,
                 progress=lambda line: print(line, file=sys.stderr),
             ),
             catalog=catalog,
