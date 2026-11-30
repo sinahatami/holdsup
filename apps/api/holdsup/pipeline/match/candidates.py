@@ -20,10 +20,16 @@ class CandidatePool:
         return covers(spec.geo_coverage, geo)
 
     async def covering(self, phrase: str, geo: str | None) -> tuple[list[IndicatorHit], list[str]]:
-        """The top hits for `phrase` that cover `geo`, and the ids of hits dropped for not."""
+        """The top hits for `phrase` that cover `geo`, and the ids of hits dropped for not.
+
+        A hit this catalog has no entry for is left out. The site's search reads the database's
+        copy of the catalog, which a deploy loads just after switching to the new code: until
+        then an entry the new catalog removed can still come back from search."""
         hits = await self.search(phrase, SEARCH_POOL)
         kept: list[IndicatorHit] = []
         dropped: list[IndicatorHit] = []
         for hit in hits:
+            if not self.catalog.knows(hit.id):
+                continue
             (kept if self.covers(self.catalog.get(hit.id), geo) else dropped).append(hit)
         return kept[:TOP_K], [h.id for h in dropped]

@@ -1,0 +1,21 @@
+# Verified 2026-11-30 against the live API: one series per geo with these filters.
+#   coverage: EU27_2020 1995..2025, DE 1991..2025, FR 1975..2025, IT 1995..2025 (30 of 31 EU/EFTA countries have data)
+# Note: An index (2020 = 100), so a claim is answered from its change ("productivity has barely grown since 2000"); a level in euros is not in it.
+id: labour_productivity_per_hour
+source: eurostat
+source_code: "nama_10_lp_ulc"
+name: "Labour productivity per hour worked (2020=100)"
+theme: work
+aliases:
+  - "productivity"
+  - "output per hour worked"
+  - "real GDP per hour of work"
+  - "how much workers produce in an hour"
+definition: "Real labour productivity per hour worked: GDP in chain-linked volumes divided by total hours worked, as an index with 2020 = 100."
+unit: "index, 2020=100"
+frequency: annual
+geo_coverage: ["EU27_2020", "EA", "EU member states", "CH", "IS", "NO"]
+first_year: 1975
+last_year: null # still updated (latest period seen: 2025)
+related: [real_gdp_volume, employment_persons]
+filters: { na_item: "RLPR_HW", unit: "I20" }

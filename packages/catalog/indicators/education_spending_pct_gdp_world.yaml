@@ -1,0 +1,21 @@
+# Verified 2026-11-30 against the live API: one series per geo with these filters.
+#   coverage: IN 1997..2022, IT 1970..2022, US 2015..2021, WLD 1999..2023 (all countries listed by the source; years vary by country)
+# Note: Public spending only; private spending on schools and fees is outside it. Years have gaps for many countries.
+id: education_spending_pct_gdp_world
+source: worldbank
+source_code: "SE.XPD.TOTL.GD.ZS"
+name: "Government spending on education to GDP"
+theme: education
+aliases:
+  - "public education spending as a share of GDP"
+  - "how much the state spends on schools and universities"
+  - "education budget as a percent of GDP"
+  - "public expenditure on education"
+definition: "General government expenditure on education (current, capital and transfers) at all levels, from pre-primary to tertiary, as a percentage of GDP; it includes spending funded by transfers from international sources (UNESCO Institute for Statistics)."
+unit: "% of GDP"
+frequency: annual
+geo_coverage: ["All countries", "WLD"]
+first_year: 1970
+last_year: null # still updated (latest period seen: 2023)
+related: [tertiary_attainment_world, government_spending_world]
+filters: {}

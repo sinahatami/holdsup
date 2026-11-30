@@ -3,7 +3,7 @@ untouched, and the waits are bounded."""
 
 import pytest
 from pydantic import BaseModel
-from scripts.evaluation.patient import ERROR_WAIT_S, PatientRouter
+from scripts.evaluation.patient import ERROR_WAIT_S, PatientRouter, limited
 
 from holdsup.router import RouterError, Use
 from holdsup.router.errors import ProviderRejected, RateLimited
@@ -81,10 +81,8 @@ async def test_without_a_fallback_an_error_is_asked_of_the_same_model_again() ->
 
 
 async def test_error_retries_are_capped_and_off_by_default() -> None:
-    # A third failure opens the router's breaker for a minute, a wait it names like a limit's;
-    # a cap below that keeps this to the error retries alone.
-    router, client, _, waits = make(error_retries=2, max_wait_s=30)
-    client.script("a", [ProviderRejected("HTTP 400")] * 3)
+    router, client, _, waits = make(error_retries=2)
+    client.script("a", [ProviderRejected("HTTP 400")] * 9)
     with pytest.raises(RouterError):
         await router.complete("extract", MSG, use=Use.LIVE, schema=Out)  # type: ignore[arg-type]
     assert client.called() == ["a", "a", "a"] and waits == [ERROR_WAIT_S] * 2
@@ -94,3 +92,34 @@ async def test_error_retries_are_capped_and_off_by_default() -> None:
     with pytest.raises(RouterError):
         await router.complete("extract", MSG, use=Use.LIVE, schema=Out)  # type: ignore[arg-type]
     assert client.called() == ["a"] and waits == []
+
+
+async def test_the_breaker_a_rejected_request_opens_is_not_waited_out() -> None:
+    """A third rejection opens the breaker for a minute and the router names that wait; it is
+    the request that fails, so the run moves on instead of asking again every minute."""
+    router, client, _, waits = make(error_retries=2)
+    client.script("a", [ProviderRejected("HTTP 400: attempted to call tool 'JSON'")] * 9)
+
+    with pytest.raises(RouterError) as raised:
+        await router.complete("extract", MSG, use=Use.LIVE, schema=Out)  # type: ignore[arg-type]
+
+    assert raised.value.retry_after_s is not None and raised.value.attempts == ["a:rejected"]
+    assert client.called() == ["a", "a", "a"] and waits == [ERROR_WAIT_S] * 2
+    assert router.budget_left_s == 600.0 - 2 * ERROR_WAIT_S
+
+
+@pytest.mark.parametrize(
+    ("attempts", "wait", "expected"),
+    [
+        (["a:rate_limited"], 5.0, True),
+        ([], 30.0, True),  # every provider cooling down: none was asked
+        (["a:rate_limited", "b:rejected"], 5.0, True),
+        (["a:rejected"], 60.0, False),  # the breaker's wait
+        (["a:timeout"], 60.0, False),
+        (["a:rate_limited"], None, False),
+    ],
+)
+def test_only_a_rate_limit_is_worth_waiting_for(
+    attempts: list[str], wait: float | None, expected: bool
+) -> None:
+    assert limited(RouterError(step="x", attempts=attempts, retry_after_s=wait)) is expected

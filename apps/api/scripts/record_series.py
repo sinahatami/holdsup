@@ -37,6 +37,9 @@ SERIES = [
     ("population_total", "IT"),  # p001, and the denominator fetched for c018
     ("minimum_wage_eur", "DE"),  # half-yearly, a year is its last half-year
     ("household_electricity_price", "IT"),  # half-yearly, a year is the mean of its two
+    ("asylum_applicants", "IT"),  # a count of persons (catalog 0.10.0)
+    ("military_spending_pct_gdp_world", "DE"),  # a World Bank share of GDP (catalog 0.10.0)
+    ("food_inflation_monthly", "IT"),  # a year of monthly rates is their mean (catalog 0.10.0)
 ]
 
 

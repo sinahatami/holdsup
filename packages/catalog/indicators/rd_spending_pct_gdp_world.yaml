@@ -1,0 +1,21 @@
+# Verified 2026-11-30 against the live API: one series per geo with these filters.
+#   coverage: IN 1996..2020, IT 1996..2023, US 1996..2023, WLD 1996..2023 (all countries listed by the source; years vary by country)
+id: rd_spending_pct_gdp_world
+source: worldbank
+source_code: "GB.XPD.RSDV.GD.ZS"
+name: "R&D spending to GDP (World Bank)"
+theme: economy
+aliases:
+  - "research and development expenditure as a percent of GDP"
+  - "spending on research relative to the economy"
+  - "gross domestic expenditure on R&D worldwide"
+  - "R&D intensity"
+definition: "Gross domestic expenditure on research and development (GERD) as a percentage of GDP: current and capital spending on basic research, applied research and experimental development by the business, government, higher education and private non-profit sectors (UNESCO Institute for Statistics)."
+unit: "% of GDP"
+frequency: annual
+geo_coverage: ["All countries", "WLD"]
+first_year: 1996
+last_year: null # still updated (latest period seen: 2023)
+related: [rd_spending_pct_gdp]
+same_measure: [rd_spending_pct_gdp] # same definition and unit: read when this series lacks the claim's years
+filters: {}

@@ -172,6 +172,9 @@ class Catalog(BaseModel):
                 return spec
         raise KeyError(indicator_id)
 
+    def knows(self, indicator_id: str) -> bool:
+        return any(spec.id == indicator_id for spec in self.indicators)
+
 
 def load_catalog(root: Path) -> Catalog:
     """Validate every `indicators/*.yaml` under `root`; report all problems at once."""

@@ -1,0 +1,51 @@
+# Verified 2026-11-30 against the live API: one series per geo with these filters.
+#   coverage: EU27_2020 2007-S1..2026-S1, DE 2007-S2..2026-S1, FR 2007-S2..2026-S1, IT 2007-S1..2026-S1 (23 of 27 EU member states: none recent for CY, FI, MT, PL; LI among EFTA)
+# Note: Published twice a year (periods 2024-S1, 2024-S2). A claim about a whole year is read as the average of the year's two half-yearly prices (annual_value: mean); the receipt says so. Only the middle consumption band (D2) with all taxes and levies is catalogued, in euro per kWh (the source also gives gigajoules).
+id: household_gas_price
+source: eurostat
+source_code: "nrg_pc_202"
+name: "Household gas price"
+theme: prices
+aliases:
+  - "price of natural gas for household consumers"
+  - "household gas price per kilowatt-hour"
+  - "gas price with all taxes and levies included"
+  - "euro per kWh of natural gas for homes"
+definition: "Price of natural gas for household consumers using 20 to 199 gigajoules a year (Eurostat consumption band D2), with all taxes and levies included, in euro per kilowatt-hour. Published for each half-year (S1 is January to June, S2 is July to December)."
+unit: "euro per kWh"
+frequency: semiannual
+annual_value: mean
+geo_coverage:
+  [
+    "EU27_2020",
+    "EA",
+    "AT",
+    "BE",
+    "BG",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FR",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IT",
+    "LT",
+    "LU",
+    "LV",
+    "NL",
+    "PT",
+    "RO",
+    "SE",
+    "SI",
+    "SK",
+    "LI",
+  ]
+first_year: 2007
+last_year: null # still updated (latest period seen: 2026-S1)
+related: [household_electricity_price]
+filters: { nrg_cons: "GJ20-199", unit: "KWH", tax: "I_TAX", currency: "EUR" }
+nominal: true # current prices (half-yearly: no price index to adjust it with yet)
