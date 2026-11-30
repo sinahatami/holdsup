@@ -1,0 +1,22 @@
+# Verified 2026-11-30 against the live API: one series per geo with these filters.
+#   coverage: EA 2000-12..2026-10, EU27_2020 2000-12..2026-10, DE 1997-01..2026-10, FR 1997-01..2026-10, IT 1997-01..2026-10
+# Note: ECOICOP ver.2 dataset, like hicp_inflation_monthly. Division 01, food and non-alcoholic beverages: restaurant meals and alcohol are outside it. A whole year is the mean of its twelve monthly rates (annual_value: mean).
+id: food_inflation_monthly
+source: eurostat
+source_code: "prc_hicp_minr"
+name: "Food price inflation (monthly, annual rate)"
+theme: prices
+aliases:
+  - "food inflation"
+  - "rise in grocery prices over the past year"
+  - "food and drink prices compared with a year ago"
+  - "annual change in the price of food"
+definition: "Harmonised index of consumer prices for food and non-alcoholic beverages: percentage change on the same month of the previous year."
+unit: "% change on same month of previous year"
+frequency: monthly
+annual_value: mean
+geo_coverage: ["EA", "EU27_2020", "EU member states", "CH", "IS", "NO"]
+first_year: 1997
+last_year: null # still updated
+related: [hicp_inflation_monthly]
+filters: { coicop18: "CP01", unit: "RCH_A" }

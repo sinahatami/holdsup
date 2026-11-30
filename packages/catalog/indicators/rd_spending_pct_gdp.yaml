@@ -1,0 +1,22 @@
+# Verified 2026-11-30 against the live API: one series per geo with these filters.
+#   coverage: EU27_2020 1995..2024, DE 1981..2025, FR 1981..2025, IT 1995..2025 (30 of 31 EU/EFTA countries have data)
+# Note: The latest years are often provisional or national estimates; the World Bank entry (UNESCO) is the same measure.
+id: rd_spending_pct_gdp
+source: eurostat
+source_code: "rd_e_gerdtot"
+name: "R&D spending to GDP (Eurostat)"
+theme: economy
+aliases:
+  - "research and development spending as a share of GDP"
+  - "investment in research as a percent of GDP"
+  - "gross domestic expenditure on R&D"
+  - "how much the country spends on research"
+definition: "Gross domestic expenditure on research and development (GERD) by all sectors (business, government, higher education and private non-profit) as a percentage of GDP."
+unit: "% of GDP"
+frequency: annual
+geo_coverage: ["EU27_2020", "EA", "EU member states", "CH", "IS", "NO"]
+first_year: 1980
+last_year: null # still updated (latest period seen: 2025)
+related: [rd_spending_pct_gdp_world]
+same_measure: [rd_spending_pct_gdp_world] # same definition and unit: read when this series lacks the claim's years
+filters: { sectperf: "TOTAL", unit: "PC_GDP" }

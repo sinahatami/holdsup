@@ -19,6 +19,9 @@ Gallery seeding:
 - c007: a level claim's plan answered with value_at and change; rejected twice.
 - c006: 132.0 against "133%" failed a ±0.5 tolerance.
 - c024: "fell more than 18%" was checked as exactly 18%.
+New entries (catalog 0.10.0):
+- asylum applicants (a count), military spending (World Bank) and food inflation (monthly)
+  are read from their recorded series.
 """
 
 import json
@@ -83,7 +86,11 @@ USED = [
 ]  # fmt: skip
 ORDER = [CATALOG.get(i) for i in USED] + [s for s in CATALOG.indicators if s.id not in USED]
 # A claim phrase that names one of these goes first, so its candidate list holds the entry.
-NAMED_FIRST = {"minimum wage": "minimum_wage_eur", "electricity": "household_electricity_price"}
+NAMED_FIRST = {
+    "minimum wage": "minimum_wage_eur", "electricity": "household_electricity_price",
+    "asylum": "asylum_applicants", "military": "military_spending_pct_gdp_world",
+    "food": "food_inflation_monthly",
+}  # fmt: skip
 
 
 async def search(phrase: str, k: int) -> list[IndicatorHit]:
@@ -209,7 +216,7 @@ async def test_r001_a_change_between_whole_years_compares_yearly_averages() -> N
     assert {p.period: round(p.value, 2) for p in c.series.points}["2015"] == 12.02
     assert c.changepoints is not None and c.changepoints.breaks == ["1998", "2007", "2014"]
     assert c.changepoints.flags == []
-    assert out.versions.catalog == "0.9.0" and out.versions.tolerances == 7
+    assert out.versions.catalog == "0.10.0" and out.versions.tolerances == 7
 
 
 async def test_c004_two_levels_in_one_sentence_are_checked_on_their_own() -> None:
@@ -714,6 +721,62 @@ async def test_a_year_of_electricity_prices_is_the_mean_of_its_two_half_years() 
     assert op.args["period"] == "2025"
     assert inputs(op) == [("2025", 0.31)]  # (0.3291 + 0.2966) / 2
     assert "the average of its 2 semiannual values" in flag(op, FlagCode.ANNUAL_VALUE)
+    assert c.verdict.label is Label.SUPPORTED, c.verdict
+
+
+# --- new entries (catalog 0.10.0), read from their recorded series ----------------------------
+
+ASYLUM = "Italy received 130,000 first-time asylum applications in 2023."
+
+
+async def test_a_count_of_asylum_applicants_is_checked_as_a_level() -> None:
+    script = [
+        extraction(model_claim(ASYLUM[:-1], "first-time asylum applications", "2023", "2023",
+                               unit="applications", value=130000)),
+        match("asylum_applicants"),
+        plan({"op": "value_at", "geo": "IT", "period": "2023"}),
+        EXPLAINED,
+    ]  # fmt: skip
+    out, _ = await check(ASYLUM, script)
+    [c] = out.claims
+    assert c.indicator is not None and c.indicator.source_code == "migr_asyappctza"
+    assert inputs(c.operations[0]) == [("2023", 130565.0)]  # within 130,000 ± 1,300.5
+    assert c.verdict.label is Label.SUPPORTED, c.verdict
+
+
+DEFENCE = "Germany's military spending reached 2.3% of GDP in 2025."
+
+
+async def test_military_spending_is_read_from_the_world_bank_series() -> None:
+    script = [
+        extraction(model_claim(DEFENCE[:-1], "military spending as a share of GDP", "2025",
+                               "2025", geo="DE", unit="% of GDP", value=2.3)),
+        match("military_spending_pct_gdp_world"),
+        plan({"op": "value_at", "geo": "DE", "period": "2025"}),
+        EXPLAINED,
+    ]  # fmt: skip
+    out, _ = await check(DEFENCE, script)
+    [c] = out.claims
+    assert c.indicator is not None and c.indicator.source_code == "MS.MIL.XPND.GD.ZS"
+    assert inputs(c.operations[0]) == [("2025", 2.27)]  # within 2.3 ± 0.073
+    assert c.verdict.label is Label.SUPPORTED, c.verdict
+
+
+FOOD = "Food prices in Italy rose 10.3% in 2023."
+
+
+async def test_a_year_of_monthly_food_inflation_is_the_mean_of_its_twelve_rates() -> None:
+    script = [
+        extraction(model_claim(FOOD[:-1], "food price inflation", "2023", "2023", value=10.3)),
+        match("food_inflation_monthly"),
+        plan({"op": "value_at", "geo": "IT", "period": "2023"}),
+        EXPLAINED,
+    ]  # fmt: skip
+    out, _ = await check(FOOD, script)
+    [c] = out.claims
+    [op] = c.operations
+    assert inputs(op) == [("2023", 10.29)]  # 12.7, 13.4, ... 6.1: the mean of twelve months
+    assert "the average of its 12 monthly values" in flag(op, FlagCode.ANNUAL_VALUE)
     assert c.verdict.label is Label.SUPPORTED, c.verdict
 
 

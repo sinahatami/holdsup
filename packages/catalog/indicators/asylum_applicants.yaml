@@ -1,0 +1,22 @@
+# Verified 2026-11-30 against the live API: one series per geo with these filters.
+#   coverage: EU27_2020 2014..2025, DE 2008..2025, FR 2009..2025, IT 2008..2025 (31 of 31 EU/EFTA countries have data)
+# Note: First-time applicants only, the usual headline figure; a person who applies again in the same country is not counted twice. A count of persons: a claim per inhabitant is computed with total population.
+id: asylum_applicants
+source: eurostat
+source_code: "migr_asyappctza"
+name: "First-time asylum applicants"
+theme: population
+aliases:
+  - "asylum applications"
+  - "asylum seekers arriving in a year"
+  - "people applying for international protection"
+  - "new asylum requests"
+definition: "Persons who lodged an application for international protection (asylum) in the country for the first time during the year, all citizenships, ages and sexes."
+unit: "persons"
+frequency: annual
+geo_coverage: ["EU27_2020", "EU member states", "EFTA countries"]
+first_year: 2008
+last_year: null # still updated (latest period seen: 2025)
+related: [net_migration_rate, foreign_born_population]
+filters:
+  { citizen: "TOTAL", applicant: "FRST", sex: "T", age: "TOTAL", unit: "PER" }

@@ -1,0 +1,21 @@
+# Verified 2026-11-30 against the live API: one series per geo with these filters.
+#   coverage: EU27_2020 1999..2024, DE 1999..2024, FR 1999..2024, IT 1999..2024 (31 of 31 EU/EFTA countries have data)
+# Note: A count; a claim per million inhabitants is computed with total population (the source's own rate uses the average population, so the two can differ slightly).
+id: road_deaths
+source: eurostat
+source_code: "tran_sf_roadus"
+name: "Road deaths"
+theme: safety
+aliases:
+  - "people killed on the roads"
+  - "road traffic fatalities"
+  - "deaths in road accidents"
+  - "people killed in car crashes"
+definition: "Persons killed in road accidents in the country during the year (dead immediately or within 30 days of the accident), all ages and sexes, drivers, passengers and pedestrians alike."
+unit: "persons"
+frequency: annual
+geo_coverage: ["EU27_2020", "EU member states", "EFTA countries"]
+first_year: 1999
+last_year: null # still updated (latest period seen: 2024)
+related: [population_total]
+filters: { sex: "T", age: "TOTAL", pers_cat: "TOTAL", unit: "NR" }

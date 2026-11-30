@@ -1,0 +1,21 @@
+# Verified 2026-11-30 against the live API: one series per geo with these filters.
+#   coverage: EU27_2020 2013..2024, DE 1990..2024, FR 2006..2024, IT 1990..2024 (31 of 31 EU/EFTA countries have data)
+# Note: Everyone who left, citizens and foreigners alike; a claim about citizens alone ("young Italians leaving") is about a part of this count.
+id: emigrants
+source: eurostat
+source_code: "migr_emi2"
+name: "Emigrants"
+theme: population
+aliases:
+  - "people leaving the country"
+  - "emigration"
+  - "number of people who moved abroad"
+  - "residents who emigrated in a year"
+definition: "People who, during the year, stopped having their usual residence in the country to live in another country for at least twelve months (or expect to), all ages and sexes."
+unit: "persons"
+frequency: annual
+geo_coverage: ["EU27_2020", "EU member states", "EFTA countries"]
+first_year: 1990
+last_year: null # still updated (latest period seen: 2024)
+related: [net_migration_rate, population_total]
+filters: { age: "TOTAL", agedef: "COMPLET", sex: "T", unit: "NR" }

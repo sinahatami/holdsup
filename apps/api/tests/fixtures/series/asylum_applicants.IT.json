@@ -1,0 +1,112 @@
+{
+ "indicator": "asylum_applicants",
+ "geo": "IT",
+ "source": "eurostat",
+ "dataset": "migr_asyappctza",
+ "filters": {
+  "citizen": "TOTAL",
+  "applicant": "FRST",
+  "sex": "T",
+  "age": "TOTAL",
+  "unit": "PER",
+  "geo": "IT"
+ },
+ "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/migr_asyappctza?format=JSON&lang=EN&age=TOTAL&applicant=FRST&citizen=TOTAL&geo=IT&sex=T&unit=PER",
+ "retrieved_at": "2026-11-30T00:04:00.022827+00:00",
+ "raw_sha256": "63b7c7b6eb41cca7c39025464e2b1361db5f3f1c933fff4c14080b2a8460b7f4",
+ "label": "Asylum applicants by type, citizenship, age and sex - annual aggregated data",
+ "updated": "2026-09-03T11:00:00+0200",
+ "citation": "Eurostat (migr_asyappctza)",
+ "observations": [
+  [
+   "IT",
+   "2008",
+   30145.0
+  ],
+  [
+   "IT",
+   "2009",
+   17395.0
+  ],
+  [
+   "IT",
+   "2010",
+   10050.0
+  ],
+  [
+   "IT",
+   "2011",
+   40335.0
+  ],
+  [
+   "IT",
+   "2012",
+   17185.0
+  ],
+  [
+   "IT",
+   "2013",
+   25720.0
+  ],
+  [
+   "IT",
+   "2014",
+   63655.0
+  ],
+  [
+   "IT",
+   "2015",
+   82790.0
+  ],
+  [
+   "IT",
+   "2016",
+   121185.0
+  ],
+  [
+   "IT",
+   "2017",
+   126560.0
+  ],
+  [
+   "IT",
+   "2018",
+   53440.0
+  ],
+  [
+   "IT",
+   "2019",
+   35005.0
+  ],
+  [
+   "IT",
+   "2020",
+   21340.0
+  ],
+  [
+   "IT",
+   "2021",
+   45200.0
+  ],
+  [
+   "IT",
+   "2022",
+   77200.0
+  ],
+  [
+   "IT",
+   "2023",
+   130565.0
+  ],
+  [
+   "IT",
+   "2024",
+   151120.0
+  ],
+  [
+   "IT",
+   "2025",
+   128655.0
+  ]
+ ]
+}

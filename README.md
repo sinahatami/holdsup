@@ -97,15 +97,15 @@ flowchart TD
   - A circuit breaker rests a provider that keeps failing.
   - When all providers are out, the site says it is at capacity and offers finished checks to read.
   - Gemini is used only offline, for evaluation and training data, never for live users.
-- **Catalog** ([`packages/catalog/`](packages/catalog)): 80 hand-checked indicators. Each has its aliases, a one-sentence definition, its unit and its related series (the per-capita and real versions, for example). It is embedded for vector search in Postgres.
+- **Catalog** ([`packages/catalog/`](packages/catalog)): 92 hand-checked indicators. Each has its aliases, a one-sentence definition, its unit and its related series (the per-capita and real versions, for example). It is embedded for vector search in Postgres.
 - **Reranker:** a cross-encoder fine-tuned on the benchmark's dev split and served with onnxruntime. Its training is in [`ml/`](ml) and its card is [`ml/reranker/MODEL_CARD.md`](ml/reranker/MODEL_CARD.md). It is published on the [Hugging Face Hub](https://huggingface.co/sinahatami/holdsup-reranker).
 - **Hosting:** free tiers only, in one region (N. Virginia): the web app on Vercel, the API in a Docker container on Google Cloud Run, and Postgres on Neon.
 
 ## Evaluation
 
-The benchmark is 151 hand-labelled texts with real numeric claims ([`eval/`](eval)).
+The benchmark is 163 hand-labelled texts with real numeric claims ([`eval/`](eval)).
 
-- 107 texts form the **dev split**, used for every threshold, tolerance and training choice.
+- 119 texts form the **dev split**, used for every threshold, tolerance and training choice.
 - 44 texts are **held out** and run once, at the end.
 - The same claims also go to a plain chatbot, for a head-to-head comparison.
 - A 30-claim smoke subset runs on every pull request that can change a verdict. It fails if verdict accuracy drops by more than 5 points.
