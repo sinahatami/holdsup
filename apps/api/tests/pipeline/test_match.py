@@ -196,6 +196,25 @@ async def test_no_place_means_no_filter() -> None:
     assert len(result.candidates) == 6
 
 
+async def test_a_search_hit_the_catalog_does_not_have_is_left_out() -> None:
+    """The site searches the database's copy of the catalog, which a deploy loads just after
+    switching code: for a moment it can return an entry the running catalog has removed."""
+    search = vector_search(INDEX.search, EMBEDDER)
+
+    async def database_behind(phrase: str, k: int) -> list[IndicatorHit]:
+        hits = await search(phrase, k)
+        return [hits[0].model_copy(update={"id": "removed_entry"}), *hits]
+
+    client = FakeClient()
+    client.script("fake", [ChatResponse(content=answer("youth_unemployment_rate"))])
+    router = Router(config(provider("fake"), steps={"match": ["fake"]}), client, clock=FakeClock())
+
+    result = await Matcher(router, CATALOG, database_behind).match(claim())
+
+    assert result.status == "matched" and result.indicator_id == "youth_unemployment_rate"
+    assert "removed_entry" not in {c.id for c in result.candidates} | set(result.excluded_by_geo)
+
+
 # --- tools -----------------------------------------------------------------------------------
 
 
