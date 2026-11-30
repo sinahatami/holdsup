@@ -13,6 +13,12 @@ A run with no fallback (the gate's first choices, or one provider) also gets `er
 an error that names no wait (a rejected request, such as a malformed tool call, or a timeout)
 is asked again of the same model after `error_wait_s`. With fallbacks the router sends such a
 call to the next model; with none, one bad reply would otherwise cost the whole text.
+
+Only a rate limit is waited out past those retries. A model that keeps rejecting a request
+(Groq's GPT-OSS 120B sometimes calls a tool named "JSON" that it was not given, several times
+running) opens the router's breaker, and the breaker names a wait like a limit does; waiting
+it out, as a limit, asked the same request again every minute and spent the run's whole budget
+on one text.
 """
 
 import asyncio
@@ -73,16 +79,28 @@ class PatientRouter(Router):
             try:
                 return await super().complete(step, messages, use=use, schema=schema, **kwargs)
             except RouterError as exc:
-                if exc.retry_after_s is None and errors < self._error_retries:
-                    errors += 1
-                    seconds = self._error_wait_s
-                elif exc.retry_after_s is None or exc.retry_after_s > self._max_wait_s:
+                wait = exc.retry_after_s
+                if wait is not None and wait > self._max_wait_s:
                     raise
+                if not limited(exc):
+                    if errors >= self._error_retries:
+                        raise
+                    errors += 1
+                    seconds = self._error_wait_s if wait is None else wait + 1.0
                 else:
-                    seconds = exc.retry_after_s + 1.0
+                    seconds = (wait or 0.0) + 1.0
                 if attempt == self._call_retries or seconds > self.budget_left_s:
                     raise
                 self.budget_left_s -= seconds
                 self._progress(f"  waiting {seconds:.0f}s at {step!r} ({attempt + 1})")
                 await self._wait(seconds)
         raise AssertionError("unreachable")  # pragma: no cover
+
+
+def limited(exc: RouterError) -> bool:
+    """Whether a rate limit stopped the call, so waiting is worth it: a provider answered with
+    one, or every provider was still cooling down and none was asked. A wait after rejections or
+    timeouts alone is the breaker's."""
+    if exc.retry_after_s is None:
+        return False
+    return not exc.attempts or any(a.endswith(":rate_limited") for a in exc.attempts)
