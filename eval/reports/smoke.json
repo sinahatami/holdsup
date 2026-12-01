@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "pipeline",
   "name": "smoke",
-  "created_at": "2026-12-01T10:37:58Z",
+  "created_at": "2026-12-01T15:20:17Z",
   "benchmark": "smoke_claims.jsonl",
   "split": "dev",
   "provider": "router",
@@ -11,7 +11,7 @@
     "app": "0.10.0",
     "catalog": "0.10.0",
     "tolerances": 7,
-    "eval": "0.4.0"
+    "eval": "0.5.0"
   },
   "steps": {
     "extract": [
@@ -34,69 +34,69 @@
     ]
   },
   "metrics": {
-    "texts": 10,
-    "labelled_claims": 14,
-    "extracted_claims": 13,
+    "texts": 15,
+    "labelled_claims": 19,
+    "extracted_claims": 17,
     "excluded": {
       "texts_not_run": 0,
       "claims_not_run": 0,
-      "claims_verdict_unavailable": 1,
-      "share": 0.0714
+      "claims_verdict_unavailable": 0,
+      "share": 0.0
     },
     "extraction": {
       "precision": {
-        "hits": 13,
-        "total": 13,
+        "hits": 17,
+        "total": 17,
         "rate": 1.0
       },
       "recall": {
-        "hits": 13,
-        "total": 14,
-        "rate": 0.9286
+        "hits": 17,
+        "total": 19,
+        "rate": 0.8947
       },
       "geo": {
-        "hits": 13,
-        "total": 13,
+        "hits": 17,
+        "total": 17,
         "rate": 1.0
       },
       "start": {
-        "hits": 13,
-        "total": 13,
-        "rate": 1.0
+        "hits": 15,
+        "total": 17,
+        "rate": 0.8824
       },
       "end": {
-        "hits": 12,
-        "total": 13,
-        "rate": 0.9231
+        "hits": 14,
+        "total": 17,
+        "rate": 0.8235
       },
       "window": {
-        "hits": 12,
-        "total": 13,
-        "rate": 0.9231
+        "hits": 13,
+        "total": 17,
+        "rate": 0.7647
       }
     },
     "matching": {
       "top1": {
-        "hits": 12,
-        "total": 13,
-        "rate": 0.9231
+        "hits": 16,
+        "total": 17,
+        "rate": 0.9412
       },
       "recall_at_8": {
-        "hits": 13,
-        "total": 13,
+        "hits": 17,
+        "total": 17,
         "rate": 1.0
       }
     },
     "verdict": {
       "accuracy": {
-        "hits": 11,
-        "total": 13,
-        "rate": 0.8462
+        "hits": 15,
+        "total": 19,
+        "rate": 0.7895
       },
       "accuracy_given_found": {
-        "hits": 11,
-        "total": 12,
-        "rate": 0.9167
+        "hits": 15,
+        "total": 17,
+        "rate": 0.8824
       },
       "labels": [
         "supported",
@@ -113,11 +113,11 @@
           "not_supported": 0,
           "partly_supported": 0,
           "cant_check": 0,
-          "missed": 0
+          "missed": 1
         },
         "supported_framing_matters": {
-          "supported": 0,
-          "supported_framing_matters": 0,
+          "supported": 1,
+          "supported_framing_matters": 4,
           "not_supported": 0,
           "partly_supported": 0,
           "cant_check": 0,
@@ -151,13 +151,13 @@
       "per_label": {
         "supported": {
           "hits": 6,
-          "total": 6,
-          "rate": 1.0
+          "total": 7,
+          "rate": 0.8571
         },
         "supported_framing_matters": {
-          "hits": 0,
-          "total": 0,
-          "rate": null
+          "hits": 4,
+          "total": 5,
+          "rate": 0.8
         },
         "not_supported": {
           "hits": 5,
@@ -178,63 +178,63 @@
     },
     "explanation": {
       "pass_rate": {
-        "hits": 11,
-        "total": 12,
-        "rate": 0.9167
+        "hits": 15,
+        "total": 17,
+        "rate": 0.8824
       }
     },
     "cost": {
-      "model_calls": 74,
-      "failed_calls": 23,
-      "calls_per_claim": 5.29,
-      "prompt_tokens": 65574,
-      "completion_tokens": 27127,
-      "seconds": 356.4,
-      "seconds_per_claim": 25.46,
-      "seconds_p50_per_text": 31.72,
-      "seconds_p95_per_text": 99.39,
-      "series_requests": 15,
-      "series_cache_hits": 7,
-      "series_cache_hit_rate": 0.4667,
+      "model_calls": 103,
+      "failed_calls": 41,
+      "calls_per_claim": 5.42,
+      "prompt_tokens": 81741,
+      "completion_tokens": 32422,
+      "seconds": 508.7,
+      "seconds_per_claim": 26.77,
+      "seconds_p50_per_text": 29.3,
+      "seconds_p95_per_text": 73.31,
+      "series_requests": 19,
+      "series_cache_hits": 6,
+      "series_cache_hit_rate": 0.3158,
       "by_step_provider": [
         {
           "step": "explain",
           "provider": "groq-gpt-oss-20b",
           "model": "openai/gpt-oss-20b",
-          "calls": 26,
-          "failed": 11,
-          "tokens": 14934,
-          "mean_latency_ms": 422.4,
-          "rate_limited": 11
+          "calls": 39,
+          "failed": 19,
+          "tokens": 21326,
+          "mean_latency_ms": 515.2,
+          "rate_limited": 18
         },
         {
           "step": "extract",
           "provider": "groq-gpt-oss-20b",
           "model": "openai/gpt-oss-20b",
-          "calls": 19,
-          "failed": 8,
-          "tokens": 36787,
-          "mean_latency_ms": 990.5,
-          "rate_limited": 8
+          "calls": 37,
+          "failed": 22,
+          "tokens": 48030,
+          "mean_latency_ms": 833.1,
+          "rate_limited": 20
         },
         {
           "step": "match",
           "provider": "groq-gpt-oss-120b",
           "model": "openai/gpt-oss-120b",
-          "calls": 12,
-          "failed": 4,
-          "tokens": 10765,
-          "mean_latency_ms": 764.9,
-          "rate_limited": 1
+          "calls": 6,
+          "failed": 0,
+          "tokens": 8008,
+          "mean_latency_ms": 2011.4,
+          "rate_limited": 0
         },
         {
           "step": "plan",
           "provider": "groq-gpt-oss-120b",
           "model": "openai/gpt-oss-120b",
-          "calls": 17,
+          "calls": 21,
           "failed": 0,
-          "tokens": 30215,
-          "mean_latency_ms": 1235.6,
+          "tokens": 36799,
+          "mean_latency_ms": 1561.9,
           "rate_limited": 0
         }
       ],
@@ -260,7 +260,7 @@
     },
     "failures": {
       "verdict": 1,
-      "extract": 1
+      "extract": 3
     }
   },
   "texts": [
@@ -270,8 +270,8 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 6.59,
-      "model_calls": 4,
+      "seconds": 5.84,
+      "model_calls": 3,
       "outcomes": [
         {
           "text_id": "r001",
@@ -319,8 +319,8 @@
       "labelled": 2,
       "extracted": 2,
       "linked": 2,
-      "seconds": 99.39,
-      "model_calls": 18,
+      "seconds": 31.52,
+      "model_calls": 11,
       "outcomes": [
         {
           "text_id": "c004",
@@ -345,8 +345,8 @@
           "failed_step": null,
           "confidence": {
             "signals": {
-              "rerank_probability": 0.9895,
-              "rerank_margin": 0.7616,
+              "rerank_probability": 0.9855,
+              "rerank_margin": 0.849,
               "definition_mismatch": false,
               "data_age_years": 1.0,
               "series_length": 43,
@@ -383,8 +383,8 @@
           "failed_step": null,
           "confidence": {
             "signals": {
-              "rerank_probability": 0.0019,
-              "rerank_margin": -0.4128,
+              "rerank_probability": 0.0009,
+              "rerank_margin": -0.192,
               "definition_mismatch": false,
               "data_age_years": 0.25,
               "series_length": 525,
@@ -406,8 +406,8 @@
       "labelled": 2,
       "extracted": 1,
       "linked": 1,
-      "seconds": 11.47,
-      "model_calls": 5,
+      "seconds": 35.79,
+      "model_calls": 7,
       "outcomes": [
         {
           "text_id": "c001",
@@ -478,8 +478,8 @@
       "labelled": 2,
       "extracted": 2,
       "linked": 2,
-      "seconds": 53.9,
-      "model_calls": 9,
+      "seconds": 68.58,
+      "model_calls": 12,
       "outcomes": [
         {
           "text_id": "c002",
@@ -500,16 +500,16 @@
           "verdict_ok": true,
           "reason": "Outside tolerance for the stated window.",
           "stopped_at": null,
-          "explanation": "passed",
+          "explanation": "rejected",
           "failed_step": null,
           "confidence": {
             "signals": {
               "rerank_probability": 0.9808,
               "rerank_margin": 0.876,
               "definition_mismatch": false,
-              "data_age_years": -12.0,
-              "series_length": 43,
-              "boundary_distance": 2.592,
+              "data_age_years": 0.08,
+              "series_length": 371,
+              "boundary_distance": 4.0575,
               "fallback_steps": 0
             },
             "probability": null,
@@ -530,7 +530,7 @@
           "found": true,
           "geo_ok": true,
           "start_ok": true,
-          "end_ok": true,
+          "end_ok": false,
           "indicator": "youth_unemployment_rate_monthly",
           "match_ok": true,
           "in_top8": true,
@@ -542,11 +542,11 @@
           "failed_step": null,
           "confidence": {
             "signals": {
-              "rerank_probability": 0.9553,
-              "rerank_margin": 0.9236,
+              "rerank_probability": 0.9372,
+              "rerank_margin": 0.9226,
               "definition_mismatch": false,
-              "data_age_years": -12.75,
-              "series_length": 525,
+              "data_age_years": 0.08,
+              "series_length": 371,
               "boundary_distance": null,
               "fallback_steps": 0
             },
@@ -563,10 +563,10 @@
       "id": "c007",
       "error": null,
       "labelled": 2,
-      "extracted": 2,
-      "linked": 2,
-      "seconds": 43.88,
-      "model_calls": 10,
+      "extracted": 1,
+      "linked": 1,
+      "seconds": 39.78,
+      "model_calls": 8,
       "outcomes": [
         {
           "text_id": "c007",
@@ -578,7 +578,7 @@
           "note": "",
           "found": true,
           "geo_ok": true,
-          "start_ok": true,
+          "start_ok": false,
           "end_ok": true,
           "indicator": "government_debt_pct_gdp",
           "match_ok": true,
@@ -591,12 +591,12 @@
           "failed_step": null,
           "confidence": {
             "signals": {
-              "rerank_probability": 0.9446,
-              "rerank_margin": 0.4051,
+              "rerank_probability": 0.8869,
+              "rerank_margin": 0.405,
               "definition_mismatch": false,
               "data_age_years": 1.0,
               "series_length": 31,
-              "boundary_distance": 0.564,
+              "boundary_distance": 0.4915,
               "fallback_steps": 0
             },
             "probability": null,
@@ -612,21 +612,21 @@
           "quote": "up from 127% in 2012",
           "expected": "supported",
           "expected_indicator": "government_debt_pct_gdp",
-          "status": "verdict_unavailable",
-          "note": "HoldsUp couldn't work out how to calculate this claim from the data. Trying again may help.",
-          "found": true,
-          "geo_ok": true,
-          "start_ok": true,
-          "end_ok": false,
-          "indicator": "government_debt_pct_gdp",
-          "match_ok": true,
-          "in_top8": true,
-          "verdict": null,
-          "verdict_ok": null,
+          "status": "scored",
+          "note": "",
+          "found": false,
+          "geo_ok": null,
+          "start_ok": null,
+          "end_ok": null,
+          "indicator": null,
+          "match_ok": null,
+          "in_top8": null,
+          "verdict": "missed",
+          "verdict_ok": false,
           "reason": "",
-          "stopped_at": "plan",
-          "explanation": "not_asked",
-          "failed_step": null,
+          "stopped_at": null,
+          "explanation": null,
+          "failed_step": "extract",
           "confidence": null
         }
       ]
@@ -637,8 +637,8 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 19.83,
-      "model_calls": 7,
+      "seconds": 28.33,
+      "model_calls": 8,
       "outcomes": [
         {
           "text_id": "c006",
@@ -686,7 +686,7 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 32.08,
+      "seconds": 22.56,
       "model_calls": 6,
       "outcomes": [
         {
@@ -735,8 +735,8 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 31.72,
-      "model_calls": 5,
+      "seconds": 29.3,
+      "model_calls": 6,
       "outcomes": [
         {
           "text_id": "c024",
@@ -784,8 +784,8 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 32.58,
-      "model_calls": 5,
+      "seconds": 28.82,
+      "model_calls": 6,
       "outcomes": [
         {
           "text_id": "c029",
@@ -798,7 +798,7 @@
           "found": true,
           "geo_ok": true,
           "start_ok": true,
-          "end_ok": true,
+          "end_ok": false,
           "indicator": "unemployment_rate_ilo",
           "match_ok": true,
           "in_top8": true,
@@ -813,8 +813,8 @@
               "rerank_probability": 0.9554,
               "rerank_margin": 0.9551,
               "definition_mismatch": false,
-              "data_age_years": 1.0,
-              "series_length": 22,
+              "data_age_years": -12.0,
+              "series_length": 35,
               "boundary_distance": 5.0,
               "fallback_steps": 0
             },
@@ -833,8 +833,8 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 24.96,
-      "model_calls": 5,
+      "seconds": 29.18,
+      "model_calls": 6,
       "outcomes": [
         {
           "text_id": "p001",
@@ -865,6 +865,251 @@
               "data_age_years": 1.0,
               "series_length": 66,
               "boundary_distance": 5.0,
+              "fallback_steps": 0
+            },
+            "probability": null,
+            "label": null,
+            "abstain": false,
+            "reason": null,
+            "model": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "e022",
+      "error": null,
+      "labelled": 1,
+      "extracted": 1,
+      "linked": 1,
+      "seconds": 38.09,
+      "model_calls": 6,
+      "outcomes": [
+        {
+          "text_id": "e022",
+          "index": 0,
+          "quote": "Spain's unemployment rate fell from 26% in 2013 to 10.5% in 2025",
+          "expected": "supported_framing_matters",
+          "expected_indicator": "unemployment_rate_monthly",
+          "status": "scored",
+          "note": "",
+          "found": true,
+          "geo_ok": true,
+          "start_ok": true,
+          "end_ok": true,
+          "indicator": "unemployment_rate_monthly",
+          "match_ok": true,
+          "in_top8": true,
+          "verdict": "supported_framing_matters",
+          "verdict_ok": true,
+          "reason": "Holds within tolerance, but it starts at a peak (2013): from the usual level around then, 23.3, the change is -12.7 percentage points rather than -15.6 percentage points.",
+          "stopped_at": null,
+          "explanation": "passed",
+          "failed_step": null,
+          "confidence": {
+            "signals": {
+              "rerank_probability": 0.915,
+              "rerank_margin": 0.8369,
+              "definition_mismatch": false,
+              "data_age_years": 1.0,
+              "series_length": 39,
+              "boundary_distance": 0.8575,
+              "fallback_steps": 0
+            },
+            "probability": null,
+            "label": null,
+            "abstain": false,
+            "reason": null,
+            "model": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "e023",
+      "error": null,
+      "labelled": 1,
+      "extracted": 1,
+      "linked": 1,
+      "seconds": 30.84,
+      "model_calls": 6,
+      "outcomes": [
+        {
+          "text_id": "e023",
+          "index": 0,
+          "quote": "Germany's unemployment rate fell from 11.0% in 2005 to 3.0% in 2019",
+          "expected": "supported_framing_matters",
+          "expected_indicator": "unemployment_rate_monthly",
+          "status": "scored",
+          "note": "",
+          "found": true,
+          "geo_ok": true,
+          "start_ok": true,
+          "end_ok": true,
+          "indicator": "unemployment_rate_monthly",
+          "match_ok": true,
+          "in_top8": true,
+          "verdict": "supported_framing_matters",
+          "verdict_ok": true,
+          "reason": "Holds within tolerance, but it starts at a peak (2005) and ends at a trough (2019): from the usual levels around them, 9.88 and 3.56, the change is -6.32 percentage points rather than -8.07 percentage points.",
+          "stopped_at": null,
+          "explanation": "passed",
+          "failed_step": null,
+          "confidence": {
+            "signals": {
+              "rerank_probability": 0.9646,
+              "rerank_margin": 0.7272,
+              "definition_mismatch": false,
+              "data_age_years": 1.0,
+              "series_length": 35,
+              "boundary_distance": 0.375,
+              "fallback_steps": 0
+            },
+            "probability": null,
+            "label": null,
+            "abstain": false,
+            "reason": null,
+            "model": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "e024",
+      "error": null,
+      "labelled": 1,
+      "extracted": 1,
+      "linked": 1,
+      "seconds": 73.31,
+      "model_calls": 9,
+      "outcomes": [
+        {
+          "text_id": "e024",
+          "index": 0,
+          "quote": "Italy's unemployment rate fell by 4.3% between 2015 and 2023",
+          "expected": "supported_framing_matters",
+          "expected_indicator": "unemployment_rate_monthly",
+          "status": "scored",
+          "note": "",
+          "found": true,
+          "geo_ok": true,
+          "start_ok": true,
+          "end_ok": true,
+          "indicator": "unemployment_rate_monthly",
+          "match_ok": true,
+          "in_top8": true,
+          "verdict": "supported_framing_matters",
+          "verdict_ok": true,
+          "reason": "Holds within tolerance, but the claimed 4.3% matches the change in percentage points (-4.33 points), not in percent (-36.1%).",
+          "stopped_at": null,
+          "explanation": "passed",
+          "failed_step": null,
+          "confidence": {
+            "signals": {
+              "rerank_probability": 0.9312,
+              "rerank_margin": 0.754,
+              "definition_mismatch": false,
+              "data_age_years": 1.0,
+              "series_length": 43,
+              "boundary_distance": 0.9333,
+              "fallback_steps": 0
+            },
+            "probability": null,
+            "label": null,
+            "abstain": false,
+            "reason": null,
+            "model": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "e052",
+      "error": null,
+      "labelled": 1,
+      "extracted": 1,
+      "linked": 1,
+      "seconds": 26.71,
+      "model_calls": 5,
+      "outcomes": [
+        {
+          "text_id": "e052",
+          "index": 0,
+          "quote": "Italian workers' average net pay rose 4.6% between 2021 and 2023",
+          "expected": "supported_framing_matters",
+          "expected_indicator": "net_earnings_average_wage",
+          "status": "scored",
+          "note": "",
+          "found": true,
+          "geo_ok": true,
+          "start_ok": true,
+          "end_ok": true,
+          "indicator": "net_earnings_average_wage",
+          "match_ok": true,
+          "in_top8": true,
+          "verdict": "supported_framing_matters",
+          "verdict_ok": true,
+          "reason": "Holds within tolerance, but after inflation it fell: 23,512 in 2021, 21,519 in 2023 (euro per year, 2021 prices).",
+          "stopped_at": null,
+          "explanation": "passed",
+          "failed_step": null,
+          "confidence": {
+            "signals": {
+              "rerank_probability": 0.9686,
+              "rerank_margin": 0.9684,
+              "definition_mismatch": false,
+              "data_age_years": 1.0,
+              "series_length": 26,
+              "boundary_distance": 0.9877,
+              "fallback_steps": 0
+            },
+            "probability": null,
+            "label": null,
+            "abstain": false,
+            "reason": null,
+            "model": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "e142",
+      "error": null,
+      "labelled": 1,
+      "extracted": 1,
+      "linked": 1,
+      "seconds": 20.02,
+      "model_calls": 4,
+      "outcomes": [
+        {
+          "text_id": "e142",
+          "index": 0,
+          "quote": "Brazil gets 77.4% of its electricity from renewable sources",
+          "expected": "supported_framing_matters",
+          "expected_indicator": "renewable_share_electricity_world",
+          "status": "scored",
+          "note": "",
+          "found": true,
+          "geo_ok": true,
+          "start_ok": false,
+          "end_ok": false,
+          "indicator": "renewable_share_electricity_world",
+          "match_ok": true,
+          "in_top8": true,
+          "verdict": "supported",
+          "verdict_ok": false,
+          "reason": "Holds within tolerance.",
+          "stopped_at": null,
+          "explanation": "passed",
+          "failed_step": "extract",
+          "confidence": {
+            "signals": {
+              "rerank_probability": 0.8692,
+              "rerank_margin": 0.8583,
+              "definition_mismatch": false,
+              "data_age_years": 5.0,
+              "series_length": 32,
+              "boundary_distance": 0.9701,
               "fallback_steps": 0
             },
             "probability": null,

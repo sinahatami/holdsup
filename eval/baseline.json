@@ -1,11 +1,11 @@
 {
-  "eval": "0.4.0",
+  "eval": "0.5.0",
   "benchmark": "smoke_claims.jsonl",
-  "claims": 14,
+  "claims": 19,
   "written": "2026-12-01",
-  "verdict_accuracy": 0.8462,
-  "match_top1": 0.9231,
-  "extraction_recall": 0.9286,
+  "verdict_accuracy": 0.7895,
+  "match_top1": 0.9412,
+  "extraction_recall": 0.8947,
   "judged": {
     "r001#1": true,
     "c004#1": true,
@@ -15,10 +15,16 @@
     "c002#1": true,
     "c002#2": true,
     "c007#1": true,
+    "c007#2": false,
     "c006#1": true,
     "c018#1": true,
     "c024#1": true,
     "c029#1": true,
-    "p001#1": true
+    "p001#1": true,
+    "e022#1": true,
+    "e023#1": true,
+    "e024#1": true,
+    "e052#1": true,
+    "e142#1": false
   }
 }
