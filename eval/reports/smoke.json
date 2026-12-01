@@ -2,16 +2,16 @@
   "schema_version": 1,
   "kind": "pipeline",
   "name": "smoke",
-  "created_at": "2026-11-29T23:26:28Z",
+  "created_at": "2026-12-01T10:37:58Z",
   "benchmark": "smoke_claims.jsonl",
   "split": "dev",
   "provider": "router",
   "use": "live",
   "versions": {
-    "app": "0.9.0",
-    "catalog": "0.9.0",
+    "app": "0.10.0",
+    "catalog": "0.10.0",
     "tolerances": 7,
-    "eval": "0.3.0"
+    "eval": "0.4.0"
   },
   "steps": {
     "extract": [
@@ -65,14 +65,14 @@
         "rate": 1.0
       },
       "end": {
-        "hits": 11,
+        "hits": 12,
         "total": 13,
-        "rate": 0.8462
+        "rate": 0.9231
       },
       "window": {
-        "hits": 11,
+        "hits": 12,
         "total": 13,
-        "rate": 0.8462
+        "rate": 0.9231
       }
     },
     "matching": {
@@ -184,58 +184,58 @@
       }
     },
     "cost": {
-      "model_calls": 65,
-      "failed_calls": 17,
-      "calls_per_claim": 4.64,
-      "prompt_tokens": 61243,
-      "completion_tokens": 25558,
-      "seconds": 207.8,
-      "seconds_per_claim": 14.84,
-      "seconds_p50_per_text": 19.57,
-      "seconds_p95_per_text": 43.9,
-      "series_requests": 14,
-      "series_cache_hits": 6,
-      "series_cache_hit_rate": 0.4286,
+      "model_calls": 74,
+      "failed_calls": 23,
+      "calls_per_claim": 5.29,
+      "prompt_tokens": 65574,
+      "completion_tokens": 27127,
+      "seconds": 356.4,
+      "seconds_per_claim": 25.46,
+      "seconds_p50_per_text": 31.72,
+      "seconds_p95_per_text": 99.39,
+      "series_requests": 15,
+      "series_cache_hits": 7,
+      "series_cache_hit_rate": 0.4667,
       "by_step_provider": [
         {
           "step": "explain",
           "provider": "groq-gpt-oss-20b",
           "model": "openai/gpt-oss-20b",
-          "calls": 21,
-          "failed": 6,
-          "tokens": 17324,
-          "mean_latency_ms": 588.7,
-          "rate_limited": 6
+          "calls": 26,
+          "failed": 11,
+          "tokens": 14934,
+          "mean_latency_ms": 422.4,
+          "rate_limited": 11
         },
         {
           "step": "extract",
           "provider": "groq-gpt-oss-20b",
           "model": "openai/gpt-oss-20b",
-          "calls": 18,
+          "calls": 19,
           "failed": 8,
-          "tokens": 31050,
-          "mean_latency_ms": 657.4,
+          "tokens": 36787,
+          "mean_latency_ms": 990.5,
           "rate_limited": 8
         },
         {
           "step": "match",
           "provider": "groq-gpt-oss-120b",
           "model": "openai/gpt-oss-120b",
-          "calls": 8,
-          "failed": 1,
-          "tokens": 9321,
-          "mean_latency_ms": 660.6,
+          "calls": 12,
+          "failed": 4,
+          "tokens": 10765,
+          "mean_latency_ms": 764.9,
           "rate_limited": 1
         },
         {
           "step": "plan",
           "provider": "groq-gpt-oss-120b",
           "model": "openai/gpt-oss-120b",
-          "calls": 18,
-          "failed": 2,
-          "tokens": 29106,
-          "mean_latency_ms": 1151.9,
-          "rate_limited": 2
+          "calls": 17,
+          "failed": 0,
+          "tokens": 30215,
+          "mean_latency_ms": 1235.6,
+          "rate_limited": 0
         }
       ],
       "daily_limited": []
@@ -270,7 +270,7 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 6.24,
+      "seconds": 6.59,
       "model_calls": 4,
       "outcomes": [
         {
@@ -299,7 +299,7 @@
               "rerank_probability": 0.9278,
               "rerank_margin": 0.6958,
               "definition_mismatch": false,
-              "data_age_years": 0.92,
+              "data_age_years": 1.0,
               "series_length": 43,
               "boundary_distance": 0.3097,
               "fallback_steps": 0
@@ -319,8 +319,8 @@
       "labelled": 2,
       "extracted": 2,
       "linked": 2,
-      "seconds": 19.57,
-      "model_calls": 9,
+      "seconds": 99.39,
+      "model_calls": 18,
       "outcomes": [
         {
           "text_id": "c004",
@@ -345,10 +345,10 @@
           "failed_step": null,
           "confidence": {
             "signals": {
-              "rerank_probability": 0.9855,
-              "rerank_margin": 0.849,
+              "rerank_probability": 0.9895,
+              "rerank_margin": 0.7616,
               "definition_mismatch": false,
-              "data_age_years": 0.92,
+              "data_age_years": 1.0,
               "series_length": 43,
               "boundary_distance": 0.7574,
               "fallback_steps": 0
@@ -383,10 +383,10 @@
           "failed_step": null,
           "confidence": {
             "signals": {
-              "rerank_probability": 0.0009,
-              "rerank_margin": -0.192,
+              "rerank_probability": 0.0019,
+              "rerank_margin": -0.4128,
               "definition_mismatch": false,
-              "data_age_years": 0.17,
+              "data_age_years": 0.25,
               "series_length": 525,
               "boundary_distance": 5.0,
               "fallback_steps": 0
@@ -406,7 +406,7 @@
       "labelled": 2,
       "extracted": 1,
       "linked": 1,
-      "seconds": 24.01,
+      "seconds": 11.47,
       "model_calls": 5,
       "outcomes": [
         {
@@ -478,8 +478,8 @@
       "labelled": 2,
       "extracted": 2,
       "linked": 2,
-      "seconds": 43.9,
-      "model_calls": 11,
+      "seconds": 53.9,
+      "model_calls": 9,
       "outcomes": [
         {
           "text_id": "c002",
@@ -507,9 +507,9 @@
               "rerank_probability": 0.9808,
               "rerank_margin": 0.876,
               "definition_mismatch": false,
-              "data_age_years": 0.08,
-              "series_length": 371,
-              "boundary_distance": 4.0575,
+              "data_age_years": -12.0,
+              "series_length": 43,
+              "boundary_distance": 2.592,
               "fallback_steps": 0
             },
             "probability": null,
@@ -542,8 +542,8 @@
           "failed_step": null,
           "confidence": {
             "signals": {
-              "rerank_probability": 0.0001,
-              "rerank_margin": -0.003,
+              "rerank_probability": 0.9553,
+              "rerank_margin": 0.9236,
               "definition_mismatch": false,
               "data_age_years": -12.75,
               "series_length": 525,
@@ -565,8 +565,8 @@
       "labelled": 2,
       "extracted": 2,
       "linked": 2,
-      "seconds": 27.32,
-      "model_calls": 8,
+      "seconds": 43.88,
+      "model_calls": 10,
       "outcomes": [
         {
           "text_id": "c007",
@@ -594,7 +594,7 @@
               "rerank_probability": 0.9446,
               "rerank_margin": 0.4051,
               "definition_mismatch": false,
-              "data_age_years": 0.92,
+              "data_age_years": 1.0,
               "series_length": 31,
               "boundary_distance": 0.564,
               "fallback_steps": 0
@@ -637,7 +637,7 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 18.54,
+      "seconds": 19.83,
       "model_calls": 7,
       "outcomes": [
         {
@@ -686,8 +686,8 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 20.99,
-      "model_calls": 8,
+      "seconds": 32.08,
+      "model_calls": 6,
       "outcomes": [
         {
           "text_id": "c018",
@@ -735,8 +735,8 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 10.23,
-      "model_calls": 4,
+      "seconds": 31.72,
+      "model_calls": 5,
       "outcomes": [
         {
           "text_id": "c024",
@@ -784,8 +784,8 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 14.72,
-      "model_calls": 4,
+      "seconds": 32.58,
+      "model_calls": 5,
       "outcomes": [
         {
           "text_id": "c029",
@@ -798,7 +798,7 @@
           "found": true,
           "geo_ok": true,
           "start_ok": true,
-          "end_ok": false,
+          "end_ok": true,
           "indicator": "unemployment_rate_ilo",
           "match_ok": true,
           "in_top8": true,
@@ -813,8 +813,8 @@
               "rerank_probability": 0.9554,
               "rerank_margin": 0.9551,
               "definition_mismatch": false,
-              "data_age_years": -12.0,
-              "series_length": 35,
+              "data_age_years": 1.0,
+              "series_length": 22,
               "boundary_distance": 5.0,
               "fallback_steps": 0
             },
@@ -833,7 +833,7 @@
       "labelled": 1,
       "extracted": 1,
       "linked": 1,
-      "seconds": 22.29,
+      "seconds": 24.96,
       "model_calls": 5,
       "outcomes": [
         {
@@ -862,7 +862,7 @@
               "rerank_probability": 0.9786,
               "rerank_margin": 0.9671,
               "definition_mismatch": false,
-              "data_age_years": 0.92,
+              "data_age_years": 1.0,
               "series_length": 66,
               "boundary_distance": 5.0,
               "fallback_steps": 0
