@@ -1,11 +1,12 @@
-"""Change points on synthetic series with known breaks, and the start-or-end flag (P3.3, D025)."""
+"""Change points on synthetic series with known breaks, and the start-or-end flag (P3.3, D025),
+alone or as a pair."""
 
 from typing import Any
 
 import pytest
 
 from holdsup.checks import EndpointFlag, change_points, flag_text
-from holdsup.checks.changepoints import endpoint_flags, find_breaks
+from holdsup.checks.changepoints import both_ends_flag, both_text, endpoint_flags, find_breaks
 from holdsup.ops import ChangeKind, Series, cagr, change, parse_period, trend, value_at
 from holdsup.pipeline.claim import Assertion, AssertionType, ClaimSpec, Direction
 from holdsup.verdict import Label, decide, load_tolerances
@@ -186,6 +187,56 @@ def test_no_flag_without_a_rise_or_fall_or_when_the_claim_does_not_hold() -> Non
 
 
 # --- what the run gets -----------------------------------------------------------------------
+
+
+# --- both ends together ----------------------------------------------------------------------
+
+# 2010 to 2024: a peak of 10.6 in 2013, a long fall, a trough of 4.0 in 2022 (e023's shape).
+PEAK_TO_TROUGH = annual(
+    [9.6, 9.9, 10.0, 10.6, 10.2, 9.5, 8.7, 7.9, 7.1, 6.3, 5.5, 4.8, 4.0, 4.5, 4.7]
+)
+
+
+def test_a_fall_from_a_peak_to_a_trough_is_flagged_when_only_the_pair_carries_it() -> None:
+    c = claim(Direction.DOWN, AssertionType.PERCENTAGE_POINTS)
+    r = change(PEAK_TO_TROUGH, "2013", "2022", ChangeKind.PERCENTAGE_POINTS)
+    # Each end alone moves the change by about a tenth (-5.95 and -5.85 rather than -6.6).
+    assert flags(c, PEAK_TO_TROUGH, r) == []
+    cp = change_points(c, r, PEAK_TO_TROUGH, tolerances=TOL)
+    assert cp is not None and cp.flags == [] and cp.both is not None
+    b = cp.both
+    assert (b.start, b.start_why, b.end, b.end_why) == ("2013", "peak", "2022", "trough")
+    assert b.start_typical == pytest.approx(9.95) and b.end_typical == pytest.approx(4.75)
+    assert b.claimed == pytest.approx(-6.6) and b.shifted == pytest.approx(-5.2)
+    assert both_text(b, r.unit) == (
+        "it starts at a peak (2013) and ends at a trough (2022): from the usual levels around "
+        "them, 9.95 and 4.75, the change is -5.2 percentage points rather than -6.6 percentage "
+        "points"
+    )
+
+
+def test_the_pair_is_not_flagged_when_one_end_makes_the_change_look_smaller() -> None:
+    # c024's shape: a fall from a peak in 2000 to a year (2014) that is itself a peak.
+    s = annual(
+        [19.0, 19.5, 20.0, 20.4, 20.2, 19.9, 19.1, 18.6, 17.0, 17.6, 16.5, 16.4, 17.12, 16.5, 16.2],
+        first=1997,
+    )
+    r = change(s, "2000", "2014", ChangeKind.PERCENT)
+    cp = change_points(claim(Direction.DOWN), r, s, tolerances=TOL)
+    assert cp is not None and cp.flags == [] and cp.both is None
+
+
+def test_the_pair_is_not_asked_when_one_end_carries_the_claim() -> None:
+    r = change(SPIKE, "2015", "2023", ChangeKind.PERCENTAGE_POINTS)
+    cp = change_points(claim(Direction.DOWN), r, SPIKE, tolerances=TOL)
+    assert cp is not None and len(cp.flags) == 1 and cp.both is None
+
+
+def test_the_pair_needs_both_ends_on_a_peak_a_trough_or_a_break() -> None:
+    steady = annual([12 - 0.5 * i for i in range(11)], 2013)
+    r = change(steady, "2015", "2023", ChangeKind.PERCENTAGE_POINTS)
+    assert both_ends_flag(claim(Direction.DOWN), r, steady, [], tolerances=TOL) is None
+    assert both_ends_flag(claim(None), r, steady, [], tolerances=TOL) is None
 
 
 def test_change_points_for_a_window_and_none_for_a_single_value() -> None:

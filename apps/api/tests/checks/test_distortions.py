@@ -17,6 +17,7 @@ from holdsup.checks import (
     said_between,
     wants_real_terms,
 )
+from holdsup.checks.changepoints import both_text
 from holdsup.checks.distortions import (
     age_ranges,
     definition_check,
@@ -114,6 +115,26 @@ def test_a_steady_fall_passes_the_start_and_end_check() -> None:
         "neither the start (2015) nor the end (2023) is at a peak, a trough or a turn in the "
         "trend that carries the claim"
     )
+
+
+def test_a_fall_from_a_peak_to_a_trough_is_flagged_as_a_pair() -> None:
+    s = annual(
+        dict(
+            zip(
+                range(2010, 2025),
+                [9.6, 9.9, 10.0, 10.6, 10.2, 9.5, 8.7, 7.9, 7.1, 6.3, 5.5, 4.8, 4.0, 4.5, 4.7],
+                strict=True,
+            )
+        ),
+        RATE,
+    )
+    c = claim(type=AssertionType.PERCENTAGE_POINTS, direction=Direction.DOWN)
+    r = change(s, "2013", "2022", ChangeKind.PERCENTAGE_POINTS)
+    points = change_points(c, r, s, tolerances=TOL)
+    assert points is not None and points.both is not None
+    check = endpoints_check(inp(c, "unemployment_rate_ilo", r, s, changepoints=points))
+    assert check is not None and check.flagged
+    assert check.text == both_text(points.both, "percentage points")
 
 
 def trend_endpoints(series: Series, end: str = "2023") -> DistortionCheck | None:

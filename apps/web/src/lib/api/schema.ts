@@ -271,6 +271,35 @@ export interface components {
      * @enum {string}
      */
     Basis: "stated" | "inferred" | "lookback" | "office" | "assumed";
+    /**
+     * BothEndsFlag
+     * @description A start and an end that each sit on a break or an extreme and carry the claim together,
+     *     though neither does alone.
+     */
+    BothEndsFlag: {
+      /** Start */
+      start: string;
+      /**
+       * Start Why
+       * @enum {string}
+       */
+      start_why: "peak" | "trough" | "break";
+      /** Start Typical */
+      start_typical: number;
+      /** End */
+      end: string;
+      /**
+       * End Why
+       * @enum {string}
+       */
+      end_why: "peak" | "trough" | "break";
+      /** End Typical */
+      end_typical: number;
+      /** Claimed */
+      claimed: number;
+      /** Shifted */
+      shifted: number;
+    };
     /** CatalogEntry */
     CatalogEntry: {
       /** Id */
@@ -327,6 +356,7 @@ export interface components {
       breaks: string[];
       /** Flags */
       flags: components["schemas"]["EndpointFlag"][];
+      both?: components["schemas"]["BothEndsFlag"] | null;
     };
     /**
      * ChartSeries
