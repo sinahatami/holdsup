@@ -266,7 +266,7 @@ export const pageStrings = {
         `“Rising” or “falling” also needs the straight line to explain at least ${share} of the ups and downs.`,
       // Change points: `share` is how much of the change a start or end may carry.
       turns: (share: string) =>
-        `A claim that starts or ends at a peak, a trough or where the trend turns is flagged when that year carries it: from the usual level around then, the change would go the other way or be more than ${share} smaller. Then the framing matters.`,
+        `A claim that starts or ends at a peak, a trough or where the trend turns is flagged when that year carries it: from the usual level around then, the change would go the other way or be more than ${share} smaller. One that both starts and ends on such years is also flagged when the two together carry it. Then the framing matters.`,
       // The stale-data check: a claim about the present on figures `years` or more years old.
       stale: (years: number) =>
         `A claim about the present is flagged when its latest figure is for a period that ended ${years === 1 ? "1 year" : `${years} years`} or more before the claim was made (or before today, if it has no date).`,

@@ -11,12 +11,18 @@ change goes the other way or shrinks by more than `changepoints.shrink`. A start
 makes the change look smaller is never flagged, and neither is a level or a rank. A trend is
 read from its first value to its last.
 
+Both ends can carry a claim together when neither does alone: a fall from a peak to a trough,
+each end adding a little. When the start and the end each sit on a peak, a trough or a break,
+and with both replaced by the typical levels around them the change shrinks by more than
+`changepoints.shrink`, the pair is flagged.
+
 A claim window shorter than the sweep's `min_years` is not read either, as the sweep gives it
 no share: "up from 127% in 2012" to 2013 chose no window, and the usual level around its end
 would take in its own start.
 """
 
 import math
+from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np
@@ -67,21 +73,38 @@ class EndpointFlag(BaseModel):
     shifted: float  # the change with the typical level in its place
 
 
+class BothEndsFlag(BaseModel):
+    """A start and an end that each sit on a break or an extreme and carry the claim together,
+    though neither does alone."""
+
+    start: str
+    start_why: Why
+    start_typical: float  # the median of the start's neighbours within reach
+    end: str
+    end_why: Why
+    end_typical: float
+    claimed: float  # the claim's change, as computed
+    shifted: float  # the change with both typical levels in place
+
+
 class ChangePoints(BaseModel):
     breaks: list[str]  # the periods where the trend turns, oldest first
     flags: list[EndpointFlag]
+    both: BothEndsFlag | None = None  # only when `flags` is empty
 
 
 def change_points(
     claim: ClaimSpec, record: OpRecord, series: Series, *, tolerances: Tolerances
 ) -> ChangePoints | None:
     """Breaks in the series the claim's answer read, and the claim's start or end leaning on
-    one. None for an answer that reads no window (a level, a rank, a comparison)."""
+    one, or both together. None for an answer that reads no window (a level, a rank, a
+    comparison)."""
     if record.op not in SERIES_OPS:
         return None
     breaks = find_breaks(series)
     flags = endpoint_flags(claim, record, series, breaks, tolerances=tolerances)
-    return ChangePoints(breaks=[str(b) for b in breaks], flags=flags)
+    both = None if flags else both_ends_flag(claim, record, series, breaks, tolerances=tolerances)
+    return ChangePoints(breaks=[str(b) for b in breaks], flags=flags, both=both)
 
 
 def find_breaks(series: Series) -> list[Period]:
@@ -109,39 +132,113 @@ def endpoint_flags(
     tolerances: Tolerances,
 ) -> list[EndpointFlag]:
     """The claim's start and end that sit on a break or an extreme and carry the claim."""
-    direction = claim.assertion.direction
-    read = endpoint_values(claim, record, series, min_years=tolerances.sweep.min_years)
-    if direction is None or read is None:
+    ends = _ends(claim, record, series, breaks, tolerances)
+    if ends is None:
         return []
-    start, end, a, b = read
-    reach = tolerances.sweep.reach * series.frequency.per_year
-    claimed = _rerun(record, a, b, start, end)
     flags = []
-    for which, at in (("start", start), ("end", end)):
-        why = _why(series, at, breaks, reach)
-        typical = typical_level(series, at, reach)
-        if why is None or typical is None:
+    for which, e in (("start", ends.start), ("end", ends.end)):
+        shifted = ends.shifted(record, start=which == "start", end=which == "end")
+        if e.why is None or e.typical is None or shifted is None:
             continue
-        try:
-            shifted = _rerun(
-                record, typical if which == "start" else a, typical if which == "end" else b,
-                start, end,
-            )  # fmt: skip
-        except OpError:
-            continue
-        if _carries(record, claimed, shifted, direction, tolerances.changepoints.shrink):
+        if _carries(record, ends.claimed, shifted, ends.direction, tolerances.changepoints.shrink):
             flags.append(
                 EndpointFlag(
                     end="start" if which == "start" else "end",
-                    period=str(at),
-                    why=why,
-                    value=a if which == "start" else b,
-                    typical=typical,
-                    claimed=claimed,
+                    period=str(e.period),
+                    why=e.why,
+                    value=e.value,
+                    typical=e.typical,
+                    claimed=ends.claimed,
                     shifted=shifted,
                 )
             )
     return flags
+
+
+def both_ends_flag(
+    claim: ClaimSpec,
+    record: OpRecord,
+    series: Series,
+    breaks: list[Period],
+    *,
+    tolerances: Tolerances,
+) -> BothEndsFlag | None:
+    """The start and end together: each on a break or an extreme, and both replaced by their
+    typical levels shrinking the change by more than `changepoints.shrink`. `change_points`
+    asks only when neither end carries the claim alone, so an end that makes the change look
+    smaller leaves too little for the pair (for a change in points or an amount, the pair's
+    shift is the sum of the two)."""
+    ends = _ends(claim, record, series, breaks, tolerances)
+    if ends is None:
+        return None
+    start, end = ends.start, ends.end
+    if start.why is None or end.why is None or start.typical is None or end.typical is None:
+        return None
+    together = ends.shifted(record, start=True, end=True)
+    if together is None or not _carries(
+        record, ends.claimed, together, ends.direction, tolerances.changepoints.shrink
+    ):
+        return None
+    return BothEndsFlag(
+        start=str(start.period),
+        start_why=start.why,
+        start_typical=start.typical,
+        end=str(end.period),
+        end_why=end.why,
+        end_typical=end.typical,
+        claimed=ends.claimed,
+        shifted=together,
+    )
+
+
+@dataclass(frozen=True)
+class _End:
+    period: Period
+    value: float  # the series' value there, as the claim's answer read it
+    why: Why | None  # a peak, a trough or a break; None if it is none of them
+    typical: float | None  # the median of its neighbours within reach
+
+
+@dataclass(frozen=True)
+class _Ends:
+    direction: Direction
+    claimed: float
+    start: _End
+    end: _End
+
+    def shifted(self, record: OpRecord, *, start: bool, end: bool) -> float | None:
+        """The change with the typical level in place of the start, the end or both; None
+        where a typical level is missing or the operation has no answer."""
+        a = self.start.typical if start else self.start.value
+        b = self.end.typical if end else self.end.value
+        if a is None or b is None:
+            return None
+        try:
+            return _rerun(record, a, b, self.start.period, self.end.period)
+        except OpError:
+            return None
+
+
+def _ends(
+    claim: ClaimSpec,
+    record: OpRecord,
+    series: Series,
+    breaks: list[Period],
+    tolerances: Tolerances,
+) -> _Ends | None:
+    """The claim's start and end as the flags read them, or None when they are not read."""
+    direction = claim.assertion.direction
+    read = endpoint_values(claim, record, series, min_years=tolerances.sweep.min_years)
+    if direction is None or read is None:
+        return None
+    start, end, a, b = read
+    reach = tolerances.sweep.reach * series.frequency.per_year
+
+    def at(period: Period, value: float) -> _End:
+        why = _why(series, period, breaks, reach)
+        return _End(period, value, why, typical_level(series, period, reach))
+
+    return _Ends(direction, _rerun(record, a, b, start, end), at(start, a), at(end, b))
 
 
 def endpoint_values(
@@ -175,6 +272,17 @@ def flag_text(flag: EndpointFlag, unit: str | None) -> str:
     return (
         f"it {verb} {WHY_TEXT[flag.why]} ({flag.period}): from the usual level around then, "
         f"{fmt(flag.typical)}, the change is {signed(flag.shifted)}{u} rather than "
+        f"{signed(flag.claimed)}{u}"
+    )
+
+
+def both_text(flag: BothEndsFlag, unit: str | None) -> str:
+    """The pair as the verdict's reason says it, with numbers only from the flag."""
+    u = unit_suffix(unit)
+    return (
+        f"it starts {WHY_TEXT[flag.start_why]} ({flag.start}) and ends {WHY_TEXT[flag.end_why]} "
+        f"({flag.end}): from the usual levels around them, {fmt(flag.start_typical)} and "
+        f"{fmt(flag.end_typical)}, the change is {signed(flag.shifted)}{u} rather than "
         f"{signed(flag.claimed)}{u}"
     )
 

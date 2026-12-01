@@ -5,7 +5,13 @@ Modules: `cherry_pick` (the claim's direction over every time window, P3.1), `ch
 after inflation, percent or points, definition, stale data, and the start and end, P3.4).
 """
 
-from holdsup.checks.changepoints import ChangePoints, EndpointFlag, change_points, flag_text
+from holdsup.checks.changepoints import (
+    BothEndsFlag,
+    ChangePoints,
+    EndpointFlag,
+    change_points,
+    flag_text,
+)
 from holdsup.checks.cherry_pick import SWEPT_OPS, Sweep, sweep
 from holdsup.checks.distortions import (
     CheckInput,
@@ -20,6 +26,7 @@ from holdsup.checks.distortions import (
 
 __all__ = [
     "SWEPT_OPS",
+    "BothEndsFlag",
     "ChangePoints",
     "CheckInput",
     "CheckKind",

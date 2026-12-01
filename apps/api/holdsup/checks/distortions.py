@@ -4,7 +4,8 @@ Each check that applies to a claim gives one `DistortionCheck`, flagged or not, 
 saying what it found, in numbers code computed. A flagged check makes a claim that holds
 "supported, but framing matters".
 
-- endpoints: the claim's start or end on a peak, a trough or a turn in the trend (P3.3, D025).
+- endpoints: the claim's start or end (or both together) on a peak, a trough or a turn in the
+  trend (P3.3, D025).
 - per_capita: an amount or a count divided by the place's population.
 - real: money at current prices adjusted for inflation, with the statistic's real version when
   the catalog has one, otherwise with consumer prices.
@@ -29,7 +30,7 @@ from enum import StrEnum
 from pydantic import BaseModel, Field
 
 from holdsup.catalog.schema import Frequency, IndicatorSpec
-from holdsup.checks.changepoints import ChangePoints, endpoint_values, flag_text
+from holdsup.checks.changepoints import ChangePoints, both_text, endpoint_values, flag_text
 from holdsup.checks.cherry_pick import SWEPT_OPS, own_window, rerun
 from holdsup.fmt import fmt, signed, unit_suffix
 from holdsup.ops import (
@@ -135,9 +136,11 @@ def endpoints_check(inp: CheckInput) -> DistortionCheck | None:
     if read is None:
         return None
     unit = inp.series.unit if record.op == "trend" else record.unit  # a trend's is per year
-    if inp.changepoints.flags:
-        text = "; ".join(flag_text(f, unit) for f in inp.changepoints.flags)
-        return DistortionCheck(kind=CheckKind.ENDPOINTS, flagged=True, text=text)
+    texts = [flag_text(f, unit) for f in inp.changepoints.flags]
+    if inp.changepoints.both is not None:
+        texts.append(both_text(inp.changepoints.both, unit))
+    if texts:
+        return DistortionCheck(kind=CheckKind.ENDPOINTS, flagged=True, text="; ".join(texts))
     start, end = read[0], read[1]
     text = (
         f"neither the start ({start}) nor the end ({end}) is at a peak, a trough or a turn in "
