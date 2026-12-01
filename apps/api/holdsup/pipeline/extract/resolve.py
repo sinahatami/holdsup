@@ -125,6 +125,10 @@ VAGUE_RE = re.compile(
 )
 
 
+# Claims about where a figure stands rather than how it moved: with no period, the latest one.
+_WHERE_IT_STANDS = frozenset({AssertionType.LEVEL, AssertionType.RANK, AssertionType.RECORD})
+
+
 def operator_in(quote: str, value: float) -> Operator | None:
     """The bound written right before `value` in the quote ("more than 18%"), if any."""
     ops = dict(_OPERATORS)
@@ -229,6 +233,13 @@ def resolve(
         notes.append(window[1])
         if end is None:
             end, end_basis = LATEST, Basis.ASSUMED
+
+    # "India's poverty rate is 21.9%": where a figure stands, with no period at all, is about the
+    # present. The 20B extractor often leaves end empty here instead of "latest", and then the
+    # stale-data check never runs.
+    if start is None and end is None and assertion.type in _WHERE_IT_STANDS:
+        end, end_basis = LATEST, Basis.INFERRED
+        notes.append("no period given: read as the latest figure")
 
     if _norm_text(claim.quote) not in _norm_text(text):
         notes.append("quote is not an exact span of the text")

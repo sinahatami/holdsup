@@ -50,7 +50,9 @@ class Basis(StrEnum):
     """Where a field's value came from; shown on the receipt."""
 
     STATED = "stated"  # written in the text
-    INFERRED = "inferred"  # the model's reading of context (speaker, a well-known event)
+    # The model's reading of context (speaker, a well-known event), or code's: an undated level
+    # ("the poverty rate is 21.9%") is about the latest figure.
+    INFERRED = "inferred"
     LOOKBACK = "lookback"  # code: "in the past 19 years" counted back from when it was said
     OFFICE = "office"  # code: a term of office from office_terms.yaml
     ASSUMED = "assumed"  # code: "for years", "recently" read as the 5 years before the claim date

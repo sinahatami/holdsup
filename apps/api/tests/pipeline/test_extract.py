@@ -7,7 +7,14 @@ from typing import Any
 
 import pytest
 
-from holdsup.pipeline.claim import Assertion, AssertionType, Basis, Direction, Operator
+from holdsup.pipeline.claim import (
+    Assertion,
+    AssertionType,
+    Basis,
+    Direction,
+    Operator,
+    says_now,
+)
 from holdsup.pipeline.extract import (
     EXTRACT_SYSTEM,
     Lookback,
@@ -312,7 +319,7 @@ def test_resolve_drops_numbers_not_in_the_text() -> None:
         end_value=7,
     )
     spec = resolve(
-        model_claim(assertion=assertion, quote="46 million people"),
+        model_claim(assertion=assertion, quote="46 million people", end="latest"),
         text="46 million people",
         speaker=None,
         said=SAID_2018,
@@ -385,7 +392,10 @@ def test_resolve_keeps_a_level_with_its_value() -> None:
     )  # fmt: skip
     text = "unemployment fell to 7.7%"
     spec = resolve(
-        model_claim(assertion=assertion, quote=text), text=text, speaker=None, said=SAID_2018
+        model_claim(assertion=assertion, quote=text, end="latest"),
+        text=text,
+        speaker=None,
+        said=SAID_2018,
     )
     assert spec.assertion.type is AssertionType.LEVEL and spec.notes == []
 
@@ -494,8 +504,8 @@ def test_a_level_in_start_or_end_value_becomes_the_value(field: str, text: str) 
     assertion = Assertion(type=AssertionType.LEVEL, value=None, direction=None, unit="%",
                           start_value=None, end_value=None)  # fmt: skip
     setattr(assertion, field, 43.3)
-    spec = resolve(model_claim(assertion=assertion, quote=text), text=text, speaker=None,
-                   said=SAID_2018)  # fmt: skip
+    spec = resolve(model_claim(assertion=assertion, quote=text, end="latest"), text=text,
+                   speaker=None, said=SAID_2018)  # fmt: skip
     assert spec.assertion.value == 43.3
     assert spec.assertion.start_value is None  # "fell to" keeps its end_value
     assert spec.notes == [f"level 43.3 was in assertion.{field}; used as the value"]
@@ -549,7 +559,7 @@ def test_the_model_s_operator_is_kept() -> None:
         (AssertionType.TREND, "life expectancy is falling", "2013", "latest"),
         (AssertionType.PERCENT, "prices recently rose 10%", "2013", "latest"),
         (AssertionType.PERCENT, "prices rose 10%", None, None),  # no window words
-        (AssertionType.LEVEL, "it has recently reached 10%", None, None),  # a level needs none
+        (AssertionType.LEVEL, "it has recently reached 10%", None, "latest"),  # needs no window
     ],
 )
 def test_vague_windows_are_the_five_years_before_the_claim_date(
@@ -564,6 +574,62 @@ def test_vague_windows_are_the_five_years_before_the_claim_date(
     if start is not None:
         assert (spec.start_basis, spec.end_basis) == (Basis.ASSUMED, Basis.ASSUMED)
         assert spec.notes[-1].endswith("5 years before the claim date (2018): from 2013")
+
+
+def where_it_stands(type: AssertionType) -> Assertion:
+    value = None if type is AssertionType.RANK else 21.9
+    return Assertion(type=type, value=value, direction=None, unit="%", start_value=None,
+                     end_value=None)  # fmt: skip
+
+
+@pytest.mark.parametrize("type", [AssertionType.LEVEL, AssertionType.RANK, AssertionType.RECORD])
+def test_an_undated_level_rank_or_record_is_about_the_latest_figure(type: AssertionType) -> None:
+    """The 20B extractor leaves end empty for some present-tense claims ("India's poverty rate
+    is 21.9%"), and the stale-data check only runs for a claim about the present."""
+    quote = "India's poverty rate is 21.9%"
+    claim = model_claim(quote=quote, start=None, end=None, assertion=where_it_stands(type))
+    spec = resolve(claim, text=quote, speaker=None, said=SaidOn(None, TODAY))
+    assert (spec.start, spec.start_basis, spec.end, spec.end_basis) == (
+        None, None, "latest", Basis.INFERRED,
+    )  # fmt: skip
+    assert spec.notes == ["no period given: read as the latest figure"]
+    assert says_now(spec)
+
+
+@pytest.mark.parametrize(
+    ("type", "start", "end", "expected"),
+    [
+        (AssertionType.LEVEL, None, "2013", (None, "2013")),  # a stated end is kept
+        (AssertionType.LEVEL, "2013", None, ("2013", None)),  # a year put in start is kept
+        (AssertionType.PERCENT, None, None, (None, None)),  # a change with no window: unknown
+        (AssertionType.COMPARE, None, None, (None, None)),
+    ],
+)
+def test_only_an_undated_level_rank_or_record_becomes_latest(
+    type: AssertionType, start: str | None, end: str | None, expected: tuple[str | None, ...]
+) -> None:
+    assertion = Assertion(type=type, value=21.9, direction=None, unit="%", start_value=None,
+                          end_value=None)  # fmt: skip
+    text = "India's poverty rate is 21.9% (2013)"
+    claim = model_claim(quote=text, start=start, end=end, assertion=assertion)
+    spec = resolve(claim, text=text, speaker=None, said=SAID_2018)
+    assert (spec.start, spec.end) == expected
+
+
+async def test_an_undated_level_said_in_2013_is_the_latest_figure_then() -> None:
+    """With a claim date, "latest" is the last figure published by then (`says_now`)."""
+    claim = model_claim(quote="Italy's public debt is 133% of GDP", start=None, end=None,
+                        assertion=where_it_stands(AssertionType.LEVEL).model_copy(
+                            update={"value": 133.0}))  # fmt: skip
+    answer = json.dumps({"speaker": "Renzi", "said_on": None,
+                         "claims": [claim.model_dump(mode="json")]})  # fmt: skip
+    router, _ = router_with(("fake", [ChatResponse(content=answer)]))
+    result = await extract_claims(
+        router, "Renzi, 2013: Italy's public debt is 133% of GDP.", today=TODAY
+    )
+    [spec] = result.claims
+    assert (spec.said_on, spec.end, spec.end_basis) == ("2013", "latest", Basis.INFERRED)
+    assert says_now(spec)
 
 
 def test_a_stated_start_is_never_replaced_by_an_assumed_one() -> None:
