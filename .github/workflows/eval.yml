@@ -5,8 +5,9 @@ name: Eval smoke
 # catalog or the dependencies), and once a week. It fails when verdict accuracy drops more
 # than 5 points below eval/baseline.json. When the run cannot be judged (so many claims drop
 # out, a provider or a source down; or a rate limit sends a step's first choice to a fallback
-# model, so the baseline does not apply), the weekly run fails and a pull request gets a
-# warning to rerun it.
+# model, so the baseline does not apply), it fails too, with an error that says so: rerun it
+# once the limits reset. The job is not a required check, so on a pull request that red cross
+# blocks nothing, but it is not a green tick either: an inconclusive run is not a pass.
 #
 # Weekly, not nightly: the live site's Groq key may belong to the same Groq account as this
 # one, and a run uses most of a day's Groq quota. So it runs early on Sunday, when the site is
@@ -108,19 +109,19 @@ jobs:
           restore-keys: eval-replies-
       - name: Evaluate and gate
         # `make eval-smoke`'s command, run directly: make reports every failure as 2, and the
-        # gate's own code matters here. 1 is a regression and always fails. 3 means the run
-        # cannot be judged (providers at their limits): on a pull request that is a warning,
-        # not a pass, and the weekly run on main judges again and fails on it. A pull request
-        # replays saved replies; the weekly run asks afresh and records them.
+        # gate's own code matters here. 1 is a regression. 3 means the run cannot be judged
+        # (providers at their limits): it fails as well, on a pull request too (2026-12-01:
+        # PR #119 went green with 5 of 15 texts not run and was merged on that tick), but the
+        # error names it as inconclusive, not a regression. A pull request replays saved
+        # replies; the weekly run asks afresh and records them.
         working-directory: apps/api
         run: |
           mode=--record
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then mode=--replay; fi
           code=0
           uv run python -m scripts.evaluation --claims eval/smoke_claims.jsonl --name smoke --gate "$mode" .cache/eval-replies || code=$?
-          if [ "$code" -eq 3 ] && [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            echo "::warning title=Smoke evaluation inconclusive::The run could not judge this pull request: providers at their free-tier limits (the gate line above says which). This is not a pass: rerun the job once the limits reset. The weekly run on main fails on it."
-            exit 0
+          if [ "$code" -eq 3 ]; then
+            echo "::error title=Smoke evaluation inconclusive (not a regression)::The gate could not judge this code (the gate line above says why, usually a provider at its free-tier limit). It is not a pass either: rerun the job once the limit resets (Groq's daily one at 00:00 UTC)."
           fi
           exit "$code"
       - name: Save the model replies
