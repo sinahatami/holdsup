@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.12.0](https://github.com/sinahatami/holdsup/compare/v0.11.0...v0.12.0) (2026-12-02)
+
+
+### Features
+
+* **checks:** flag a claim whose start and end carry it together ([#116](https://github.com/sinahatami/holdsup/issues/116)) ([f9922a2](https://github.com/sinahatami/holdsup/commit/f9922a22ad377682f1e668f5b26cf7a923a68dff))
+
+
+### Bug Fixes
+
+* **extract:** read an undated level, rank or record as the latest figure ([#119](https://github.com/sinahatami/holdsup/issues/119)) ([10f27b0](https://github.com/sinahatami/holdsup/commit/10f27b02a0fd3f7b008195002c29f8c5a31991a5))
+
 ## [0.11.0](https://github.com/sinahatami/holdsup/compare/v0.10.0...v0.11.0) (2026-12-01)
 
 
